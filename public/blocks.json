@@ -1,7 +1,7 @@
 {
   "_readme": [
     "Blocks and items share ONE id space (same ids as index.html). Never reuse an id between blocks.json and items.json.",
-    "type: stone | wood | plant | dirt | leaf | glass | liquid. It decides which item breakSpeed key applies (see typeRules).",
+    "type: stone | wood | plant | dirt | grass | leaf | glass | liquid. It decides which item breakSpeed key applies (see typeRules).",
     "hardness: base mining difficulty. Break time (seconds) = max(0.06, hardness * 0.5 / speed). speed comes from the held item's breakSpeed for this block's type (1 = bare hand).",
     "hardness 0 = instant (plants). unbreakable = true means it cannot be mined in survival.",
     "drops: what you get when broken. null = nothing. requiresTool = only drops when that tool is held.",
@@ -28,6 +28,10 @@
       "breakSpeedKey": "dirt",
       "bestTool": "shovel"
     },
+    "grass": {
+      "breakSpeedKey": "dirt",
+      "bestTool": "shovel"
+    },
     "leaf": {
       "breakSpeedKey": "leaf",
       "bestTool": "shears"
@@ -47,7 +51,7 @@
       "key": "grass_block",
       "name": "Grass Block",
       "description": "Soil covered in living grass. Quick to dig with a shovel.",
-      "type": "dirt",
+      "type": "grass",
       "shape": "cube",
       "maxStack": 999,
       "hardness": 1,

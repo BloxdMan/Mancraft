@@ -248,9 +248,6 @@ body.touch{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .p .card>button{width:calc(100% - 24px)}
 #stoast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:18;font:900 clamp(18px,4vw,30px) ui-monospace,Menlo,Consolas,monospace;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #00000055;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #stoast.show{opacity:1}body.uioff #stoast{display:none}
-body.touch{--hs:min(58px,calc((100vw - 60px)/12))}
-body.touch #hb .s,body.touch .hbb{width:var(--hs);height:var(--hs)}
-body.touch #hb .s i{font-size:12px}
 .hbb{display:flex;align-items:center;justify-content:center;font-size:calc(var(--hs,44px)*.5);line-height:1;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
 .hbb:active{background:rgba(255,255,255,.2)}
 body.touch #ch{display:none!important}
@@ -264,6 +261,15 @@ body.touch #tl{top:calc(env(safe-area-inset-top,0px) + 56px)}
 #mcr{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 
 #play{display:none!important}
+.p #ska,.p #ska:hover:not(:disabled){background:#2f7fe0;color:#fff;box-shadow:inset 0 .4rem 0 0 #5aa0f5,inset 0 -.4rem 0 0 #1a56b0,4px 4px 0 var(--sh)}
+.p #ska:hover:not(:disabled){transform:translate(-2px,-2px);filter:brightness(1.1)}
+.p #ska:active:not(:disabled){transform:translate(2px,2px);box-shadow:inset 0 .12rem 0 0 #5aa0f5,inset 0 -.12rem 0 0 #1a56b0,1px 1px 0 var(--sh)}
+.p .ctr .kx,.p .ctr .kx:hover:not(:disabled){background:#e34f4f;color:#fff;box-shadow:inset 0 .2rem 0 0 #f06b6b,inset 0 -.2rem 0 0 #b81414,2px 2px 0 var(--sh)}
+.p .ctr .kx:hover:not(:disabled){transform:translate(-1px,-1px);filter:brightness(1.1)}
+.p .ctr .kx:active:not(:disabled){transform:translate(1px,1px);box-shadow:inset 0 .1rem 0 0 #f06b6b,inset 0 -.1rem 0 0 #b81414,1px 1px 0 var(--sh)}
+#fsq{z-index:60}#fsq .p{width:min(460px,100%);max-height:none;height:auto}
+#fsq .fsqt{margin:16px 0 8px;font-size:16px;line-height:1.45}
+#fsq .fsqb{display:flex;gap:.5rem;margin:6px 0 12px}
 .p #mm,.p #mm:hover:not(:disabled){background:#7a1616;color:#fff;box-shadow:inset 0 .4rem 0 0 #8f1d1d,inset 0 -.4rem 0 0 #5c0e0e,4px 4px 0 var(--sh)}
 .p #mm:hover:not(:disabled){transform:translate(-2px,-2px);filter:brightness(1.15)}
 .p #mm:active:not(:disabled){transform:translate(2px,2px);box-shadow:inset 0 .15rem 0 0 #8f1d1d,inset 0 -.15rem 0 0 #5c0e0e,1px 1px 0 var(--sh)}
@@ -397,12 +403,16 @@ body.mobile #cur{width:22px;height:22px}
 </div></div>
 <div class="ov" id="menu" style="display:none"><div class="p"><button class="xb" id="xmenu" aria-label="Close">&#10005;</button>
 <h1>Mancraft</h1>
-<div class="tw"><div class="tabs v"><button class="tab sel" data-t="v">Video</button><button class="tab" data-t="s">Sky</button><button class="tab" data-t="g">Game</button><button class="tab" data-t="k">Controls</button></div>
-<div class="tc"><div class="tp sel" data-p="v"><label>Horizontal render distance <b id="vh"></b><input id="rh" type="range" min="2" max="16" value="6"></label>
-<label>Vertical render distance <b id="vv"></b><input id="rv" type="range" min="1" max="12" value="3"></label>
+<div class="tw"><div class="tabs v"><button class="tab" data-t="g">Game</button><button class="tab sel" data-t="v">Video</button><button class="tab" data-t="o">Volume</button><button class="tab" data-t="s">Sky</button><button class="tab" data-t="k">Controls</button></div>
+<div class="tc"><div class="tp sel" data-p="v"><label>Horizontal render distance <b id="vh"></b><input id="rh" type="range" min="1" max="8" value="3"></label>
+<label>Vertical render distance <b id="vv"></b><input id="rv" type="range" min="1" max="6" value="2"></label>
 <label>Fog distance <b id="vfd"></b><input id="fd" type="range" min="10" max="200" value="100"></label>
 <label>FOV <b id="vf"></b><input id="fov" type="range" min="55" max="125" value="80"></label>
 <label>Ambient occlusion <b id="vao"></b><input id="ao" type="range" min="0" max="3" step="1" value="2"></label>
+<label><input type="checkbox" id="xcl"> External Chunk loading</label>
+<small>Off: chunks load slower (one every 40 ms), which is smoother with 32-block chunks. On: loads as fast as possible. Menu schematics always load fast.</small>
+</div>
+<div class="tp" data-p="o"><label>Sound <b id="vsn"></b><input id="snd" type="range" min="0" max="150" value="100"></label>
 </div>
 <div class="tp" data-p="s"><label>Cloud distance <b id="vcd"></b><input id="cd" type="range" min="4" max="56" value="28"></label>
 <label>Cloud height <b id="vch"></b><input id="chh" type="range" min="100" max="260" step="5" value="160"></label>
@@ -410,12 +420,12 @@ body.mobile #cur{width:22px;height:22px}
 <div class="tp" data-p="g"><label><input type="checkbox" id="tch"> Touch controls</label>
 <label><input type="checkbox" id="aj"> Auto jump</label>
 <button class="t" id="fsb2">Fullscreen</button>
-<label>Sound <b id="vsn"></b><input id="snd" type="range" min="0" max="150" value="100"></label>
 <label>Mouse sensitivity <b id="vms"></b><input id="ms" type="range" min="10" max="300" value="100"></label>
 <label><input type="checkbox" id="shl" checked> Show lobby monitor</label>
 <label><input type="checkbox" id="sfp" checked> Show FPS counter</label>
 <label><input type="checkbox" id="shc"> Show coordinates</label>
 <label><input type="checkbox" id="shk"> Show chunk coordinates</label>
+<label><input type="checkbox" id="shb"> Show chunk borders</label>
 </div>
 <div class="tp" data-p="k"><small>Click + to add a key to an action, or X next to a key to remove it. Esc cancels.</small><div id="ctl"></div><button class="t" id="ctlreset">Reset controls</button></div></div></div>
 <button id="play">Resume</button>
@@ -455,6 +465,7 @@ body.mobile #cur{width:22px;height:22px}
 <label><input type="checkbox" id="sch_fog"> Fog enabled</label></div></div></div>
 <small id="schm"></small>
 <button id="scha">Apply &amp; save</button><button class="t" id="schauto">Auto camera</button><button class="t" id="schrm">Remove custom</button></div></div>
+<div class="ov" id="fsq" style="display:none"><div class="p"><h1>Fullscreen</h1><div class="fsqt">Go Fullscreen, otherwise the page closes if you press Ctrl + W</div><div class="fsqb"><button id="fsqy">Fullscreen</button><button class="t" id="fsqn">Ignore</button></div></div></div>
 <div id="load"><div id="lstep">Loading...</div><div id="lbar"><div id="lfill"></div></div><div id="lsub"></div><button id="lcancel">Cancel</button></div>
 <script type="module">
 const C = {
@@ -662,7 +673,7 @@ const MC=new Map();
 function mouthOf(cx,cz){const k=cx+','+cz;if(MC.has(k))return MC.get(k);let m=null;
  if(h2(cx,cz,141)<.6){const x=cx*56+8+Math.floor(h2(cx,cz,142)*40),z=cz*56+8+Math.floor(h2(cx,cz,143)*40),h=H(x,z);
   if(h>WL+3&&h<WL+26){let best=0,bd=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const r=H(x+a*10,z+b*10)-h;if(r>best){best=r;bd=[a,b]}}
-   if(best>=10)m={x,z,y:h,dx:bd[0],dz:bd[1],len:56+Math.floor(h2(cx,cz,144)*34),r:2+h2(cx,cz,145)*.7}}}
+   if(best>=10)m={x,z,y:h,dx:bd[0],dz:bd[1],len:56+Math.floor(h2(cx,cz,144)*34),r:3+h2(cx,cz,145)*.7}}}
  MC.set(k,m);return m}
 function flw(wx,wz,bd){if(lavaCol(wx,wz,bd))return 0;const r=h2(wx,wz,5),pl=bd==0||bd==8,f=vn(wx/9,wz/9,7)>.6?(pl?.04:.015):(pl?.008:.003);return r<.14?9:r<.14+f?FLW[(h2(wz,wx,6)*FLW.length)|0]:((bd==1||bd==6||bd==7)&&r>.985?54:0)}
 [[60,'maple','Maple Door'],[64,'pine','Pine Door'],[116,'cherry','Cherry Door'],[120,'aspen','Aspen Door']].forEach(([b,w,n])=>{const lo=TI[w+'_door_lo'],up=TI[w+'_door_up'];for(let i=0;i<4;i++)BL[b+i]={n,k:'door',hide:1,t:i%2?[up,up,up]:[lo,lo,lo]}});
@@ -807,7 +818,7 @@ const hh3=(x,y,z,s)=>h2(x+Math.imul(y,1619),z+Math.imul(y,31337),s),lp=(p,q,t)=>
 const vn3=(x,y,z,s)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),a=x-i,b=y-j,c=z-k,u=a*a*(3-2*a),v=b*b*(3-2*b),w=c*c*(3-2*c);
  return lp(lp(lp(hh3(i,j,k,s),hh3(i+1,j,k,s),u),lp(hh3(i,j+1,k,s),hh3(i+1,j+1,k,s),u),v),lp(lp(hh3(i,j,k+1,s),hh3(i+1,j,k+1,s),u),lp(hh3(i,j+1,k+1,s),hh3(i+1,j+1,k+1,s),u),v),w)};
 const CMAX=112;
-const cave=(x,y,z)=>{if(y>CMAX)return false;const g=Math.min(1,Math.max(0,(CMAX-y)/(CMAX-8))),f=Math.min(1,(CMAX-y)/14),t=(.045+.05*g)*f*.55;return(Math.abs(vn3(x/24,y/13,z/24,201)-.5)<t&&Math.abs(vn3(x/24+31,y/13,z/24-17,202)-.5)<t)||(Math.abs(vn3(x/30+53,y/11,z/30+19,204)-.5)<t&&Math.abs(vn3(x/30-27,y/11,z/30+77,205)-.5)<t)||vn3(x/42,y/22,z/42,203)>.93-.07*g+(1-f)*.2};
+const cave=(x,y,z)=>{if(y>CMAX)return false;const g=Math.min(1,Math.max(0,(CMAX-y)/(CMAX-8))),f=Math.min(1,(CMAX-y)/14),t=(.044+.045*g)*f*.55;return(Math.abs(vn3(x/42,y/38,z/42,201)-.5)<t&&Math.abs(vn3(x/42+31,y/38,z/42-17,202)-.5)<t)||vn3(x/46,y/26,z/46,203)>.95-.05*g+(1-f)*.2};
 let LB=0;
 const wq=(x,z,s)=>vn(x/210,z/210,s)*.7+vn(x/105,z/105,s+100)*.3;
 const H=(x,z)=>{
@@ -828,24 +839,24 @@ const H=(x,z)=>{
  if(LB<2){const bv=fbm(qx/210,qz/210,411),av=fbm(qx/210,qz/210,431);LB=bv>BIO_CHERRY?8:bv<BIO_BIRCH?6:av>BIO_AUTUMN?7:LB}
  return Math.min(118,Math.floor(h))+OFF};
 const cols=new Map(),chunks=new Map();
-function colH(cx,cz){const k=cx+','+cz;let c=cols.get(k);if(!c){c={h:new Int16Array(256),b:new Uint8Array(256)};
- for(let z=0;z<16;z++)for(let x=0;x<16;x++){c.h[z*16+x]=H(cx*16+x,cz*16+z);c.b[z*16+x]=LB}c.mn=Math.min(...c.h);cols.set(k,c)}return c}
+function colH(cx,cz){const k=cx+','+cz;let c=cols.get(k);if(!c){c={h:new Int16Array(1024),b:new Uint8Array(1024)};
+ for(let z=0;z<32;z++)for(let x=0;x<32;x++){c.h[z*32+x]=H(cx*32+x,cz*32+z);c.b[z*32+x]=LB}c.mn=Math.min(...c.h);cols.set(k,c)}return c}
 function gen(cx,cy,cz){
- const d=new Uint8Array(4096),ox=cx*16,oy=cy*16,oz=cz*16,{h:hs,b:bs}=colH(cx,cz);
- for(let z=0;z<16;z++)for(let x=0;x<16;x++){
-  const i=z*16+x,h=hs[i],bd=bs[i],wx=ox+x,wz=oz+z,sn=bd==2,peak=h>80+OFF,hi=h>70+OFF,sand=(bd==3||h<=WL+1)&&!sn,lc=h>WL+2&&h<WL+28?lavaInfo(wx,wz,bd):0,lav=lc==1,rim=lc==2;
+ const d=new Uint8Array(32768),ox=cx*32,oy=cy*32,oz=cz*32,{h:hs,b:bs}=colH(cx,cz);
+ for(let z=0;z<32;z++)for(let x=0;x<32;x++){
+  const i=z*32+x,h=hs[i],bd=bs[i],wx=ox+x,wz=oz+z,sn=bd==2,peak=h>80+OFF,hi=h>70+OFF,sand=(bd==3||h<=WL+1)&&!sn,lc=h>WL+2&&h<WL+28?lavaInfo(wx,wz,bd):0,lav=lc==1,rim=lc==2;
   const top=peak||(sn&&h>WL)?13:sand?12:sn?2:hi?3:1,under=peak?3:sand?12:sn?(hi?3:2):hi?3:2,cm=h>WL+2&&vn(wx/26,wz/26,99)>.8?h:h-3;
   const cac=bd==3&&top==12&&h>WL+1&&!lc&&h2(wx,wz,41)<.003&&h2(wx+1,wz,41)>=.003&&h2(wx-1,wz,41)>=.003&&h2(wx,wz+1,41)>=.003&&h2(wx,wz-1,41)>=.003&&!(cm==h&&cave(wx,h,wz))?1+((h2(wx,wz,42)*3)|0):0;
-  for(let y=0;y<16;y++){const wy=oy+y;let b=0;
+  for(let y=0;y<32;y++){const wy=oy+y;let b=0;
    if(wy<=h){if(wy==0||(wy==1&&h2(wx,wz,4)<.5))b=5;else if(wy==h)b=lav?88:rim?rimB(wx,wy,wz):top;else if(lav&&wy==h-1)b=88;else if(rim&&wy>h-3)b=rimB(wx,wy,wz);else if(wy>h-4)b=under;else{b=3;const o=h2(wx+wy*131,wz+wy*17,301);if(o<.014)b=37;else if(o>.9995&&wy<45)b=95;else if(o>.9985&&wy<80)b=55;else if(o>.9955&&wy<98)b=38}if(wy>4&&wy<=cm&&cave(wx,wy,wz))b=wy<=14?88:0}
    else if(cac&&wy<=h+cac)b=124;
    else if(wy<=WL)b=sn&&wy==WL?50:14;
    else if(wy==h+1&&top==13&&sn&&!peak&&h2(wx,wz,15)<.03&&!(cm==h&&cave(wx,h,wz)))b=20;
    else if(wy==h+1&&top==1&&!(cm==h&&cave(wx,h,wz)))b=flw(wx,wz,bd);
    else if(wy==h+2&&top==1&&!(cm==h&&cave(wx,h,wz))&&TOPOF[flw(wx,wz,bd)])b=TOPOF[flw(wx,wz,bd)];
-   d[(y*16+z)*16+x]=b}}
- const S=(x,y,z,b,ow)=>{const lx=x-ox,ly=y-oy,lz=z-oz;if(lx<0||lx>15||ly<0||ly>15||lz<0||lz>15)return;const i=(ly*16+lz)*16+lx;if(ow||!d[i]||BL[d[i]].k=='plant')d[i]=b};
- for(let tz=oz-3;tz<oz+19;tz++)for(let tx=ox-3;tx<ox+19;tx++){
+   d[(y*32+z)*32+x]=b}}
+ const S=(x,y,z,b,ow)=>{const lx=x-ox,ly=y-oy,lz=z-oz;if(lx<0||lx>31||ly<0||ly>31||lz<0||lz>31)return;const i=(ly*32+lz)*32+lx;if(ow||!d[i]||BL[d[i]].k=='plant')d[i]=b};
+ for(let tz=oz-3;tz<oz+35;tz++)for(let tx=ox-3;tx<ox+35;tx++){
   const v=h2(tx,tz,11);if(v>.025)continue;
   let near=0;for(let a=-2;a<=2&&!near;a++)for(let b=-2;b<=2;b++)if((a||b)&&h2(tx+a,tz+b,11)<v){near=1;break}
   if(near)continue;
@@ -857,15 +868,15 @@ function gen(cx,cy,cz){
   for(let dy=-2;dy<=1;dy++){const r=bd==8?(dy<0?3:2):dy<0?2:1;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){
    if(Math.abs(dx)==r&&Math.abs(dz)==r&&(dy>0||h2(tx+dx,tz+dz+dy*31,13)<.5))continue;S(tx+dx,top+dy,tz+dz,lf)}}
   for(let y=th+1;y<=top;y++)S(tx,y,tz,wd,1)}
- for(let mz=Math.floor((oz-100)/56);mz<=Math.floor((oz+116)/56);mz++)for(let mx=Math.floor((ox-100)/56);mx<=Math.floor((ox+116)/56);mx++){const m=mouthOf(mx,mz);if(!m)continue;
-  for(let t=0;t<m.len;t++){const px=m.x+m.dx*t,py=m.y+1.4-t*.28,pz=m.z+m.dz*t,r=m.r;
-   if(px+r<ox||px-r>ox+16||pz+r<oz||pz-r>oz+16||py+r<oy||py-r>oy+16)continue;
-   for(let X=Math.max(ox,Math.floor(px-r));X<=Math.min(ox+15,Math.ceil(px+r));X++)for(let Z=Math.max(oz,Math.floor(pz-r));Z<=Math.min(oz+15,Math.ceil(pz+r));Z++)for(let Y=Math.max(oy,Math.floor(py-r),5);Y<=Math.min(oy+15,Math.ceil(py+r));Y++)
-    if((X-px)**2+(Y-py)**2*1.3+(Z-pz)**2<=r*r){const i=((Y-oy)*16+(Z-oz))*16+(X-ox);if(d[i]&&d[i]!=5&&d[i]!=14&&d[i]!=88)d[i]=0}}}
+ for(let mz=Math.floor((oz-100)/56);mz<=Math.floor((oz+132)/56);mz++)for(let mx=Math.floor((ox-100)/56);mx<=Math.floor((ox+132)/56);mx++){const m=mouthOf(mx,mz);if(!m)continue;
+  for(let t=0;t<m.len;t++){const r=m.r*(t<8?1+.2*(8-t)/8:1),px=m.x+m.dx*t,py=m.y+.9+r/1.1402-t*.24,pz=m.z+m.dz*t;
+   if(px+r<ox||px-r>ox+32||pz+r<oz||pz-r>oz+32||py+r<oy||py-r>oy+32)continue;
+   for(let X=Math.max(ox,Math.floor(px-r));X<=Math.min(ox+31,Math.ceil(px+r));X++)for(let Z=Math.max(oz,Math.floor(pz-r));Z<=Math.min(oz+31,Math.ceil(pz+r));Z++)for(let Y=Math.max(oy,Math.floor(py-r),5);Y<=Math.min(oy+31,Math.ceil(py+r));Y++)
+    if((X-px)**2+(Y-py)**2*1.3+(Z-pz)**2<=r*r){const i=((Y-oy)*32+(Z-oz))*32+(X-ox);if(d[i]&&d[i]!=5&&d[i]!=14&&d[i]!=88)d[i]=0}}}
  return d}
 const MENU={on:true,rot:false,off:[0,64,0],cam:[0,70,40],yaw:0,pitch:-.2,sch:null,bytes:null,name:'',a:0,R:1,ctr:[0,0,0],env:{rh:6,rv:3,fd:100,fog:true,fov:80,speed:1},inside:false,bb:null,pool:null,custom:null,tok:0,hold:false};
-const chunk=(cx,cy,cz)=>{const k=cx+','+cy+','+cz;let c=chunks.get(k);if(!c){chunks.set(k,c=MENU.on?new Uint8Array(4096):gen(cx,cy,cz));if(mpWantFn)mpWantFn(cx,cz)}return c};
-const getB=(x,y,z)=>y<0||y>191?0:chunk(x>>4,y>>4,z>>4)[((y&15)*16+(z&15))*16+(x&15)];
+const chunk=(cx,cy,cz)=>{const k=cx+','+cy+','+cz;let c=chunks.get(k);if(!c){chunks.set(k,c=MENU.on?new Uint8Array(32768):gen(cx,cy,cz));if(mpWantFn)mpWantFn(cx,cz)}return c};
+const getB=(x,y,z)=>y<0||y>191?0:chunk(x>>5,y>>5,z>>5)[((y&31)*32+(z&31))*32+(x&31)];
 
 /* ---------- meshing ---------- */
 const F=[[[1,0,0],[1,0,1,1,0,0,1,1,0,1,1,1],.82,1],[[-1,0,0],[0,0,0,0,0,1,0,1,1,0,1,0],.82,1],
@@ -923,9 +934,9 @@ function thinModel(S,bx,B,x,y,z,inward,solid){
   if(py==0||!m[(py-1)*8+px])side([pt(a0,b1,cl),pt(a1,b1,cl),pt(a1,b1,ch),pt(a0,b1,ch)],V,u,v);
   if(py==7||!m[(py+1)*8+px])side([pt(a0,b0,cl),pt(a1,b0,cl),pt(a1,b0,ch),pt(a0,b0,ch)],[-V[0],-V[1],-V[2]],u,v)}}
 function build(cx,cy,cz){
- const d=chunk(cx,cy,cz),ox=cx*16,oy=cy*16,oz=cz*16,S=mk(),W=mk(),N=(x,y,z)=>((x|y|z)&~15)?getB(ox+x,oy+y,oz+z):d[(y*16+z)*16+x];
- /* ambient occlusion: lazily cached occluder lookup (cubes + leaves) in a padded 16^3 region */
- const AS=[0,.28,.5,.72][AOL],PD=AOL==3?2:1,DD=16+2*PD,oc=AOL?new Int8Array(DD*DD*DD).fill(-1):null,
+ const d=chunk(cx,cy,cz),ox=cx*32,oy=cy*32,oz=cz*32,S=mk(),W=mk(),N=(x,y,z)=>((x|y|z)&~31)?getB(ox+x,oy+y,oz+z):d[(y*32+z)*32+x];
+ /* ambient occlusion: lazily cached occluder lookup (cubes + leaves) in a padded 32^3 region */
+ const AS=[0,.28,.5,.72][AOL],PD=AOL==3?2:1,DD=32+2*PD,oc=AOL?new Int8Array(DD*DD*DD).fill(-1):null,
   occ=(x,y,z)=>{const i=((y+PD)*DD+z+PD)*DD+x+PD;let v=oc[i];if(v<0){const b=N(x,y,z);v=oc[i]=OP[b]||ISL[b]?1:0}return v},
   aoF=(n,v,x,y,z)=>{const ax=n[0]?0:n[1]?1:2,t1=(ax+1)%3,t2=(ax+2)%3,p=[x+n[0],y+n[1],z+n[2]],r=[0,0,0,0];
    for(let k=0;k<4;k++){const d1=v[k*3+t1]*2-1,d2=v[k*3+t2]*2-1,q=[p[0],p[1],p[2]];
@@ -934,8 +945,8 @@ function build(cx,cy,cz){
     if(AOL==3){const f=[p[0],p[1],p[2]];f[t1]+=2*d1;const f1=occ(f[0],f[1],f[2]);f[t1]-=2*d1;f[t2]+=2*d2;const f2=occ(f[0],f[1],f[2]);o+=(f1+f2)*.3}
     r[k]=Math.max(.2,1-AS*o/3)}
    return r};
- for(let y=0;y<16;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){
-  const b=d[(y*16+z)*16+x];if(!b)continue;const B=BL[b];
+ for(let y=0;y<32;y++)for(let z=0;z<32;z++)for(let x=0;x<32;x++){
+  const b=d[(y*32+z)*32+x];if(!b)continue;const B=BL[b];
   if(B.k=='plant'){for(const q of PQ)quad(S,q,x,y,z,B.t[1],1);continue}
   if(B.k=='door'||B.k=='ladder'||B.k=='trap'){const dd=DOORS.get((ox+x)+','+(oy+y)+','+(oz+z))||0,E=(t,u)=>[[0,0,0,1,1,t],[1-t,0,0,1,1,1],[0,0,1-t,1,1,1],[0,0,0,t,1,1]][u],bx=B.k=='door'?E(.1875,(dd+((b-DBASE(b))%4>1?1:0))%4):B.k=='ladder'?E(.0625,dd):TCL[b]?E(.1875,(dd+2)%4):[0,.8125,0,1,1,1];
    VOXCH.add(cx+','+cy+','+cz);thinModel(S,bx,B,x,y,z,B.k=='ladder'||(B.k=='trap'&&!!TCL[b]),(a,b2,c)=>OP[N(x+a,y+b2,z+c)]);continue}
@@ -951,11 +962,11 @@ function build(cx,cy,cz){
 const meshes=new Map();
 const rm=a=>{for(const m of a){scene.remove(m);m.geometry.dispose()}};
 function remesh(cx,cy,cz){const k=cx+','+cy+','+cz,o=meshes.get(k);if(o)rm(o);meshes.set(k,build(cx,cy,cz))}
-function setB0(x,y,z,b){if(y<0||y>191)return;chunk(x>>4,y>>4,z>>4)[((y&15)*16+(z&15))*16+(x&15)]=b;
- const c=[x>>4,y>>4,z>>4],l=[x&15,y&15,z&15];remesh(...c);wdirty=true;
+function setB0(x,y,z,b){if(y<0||y>191)return;chunk(x>>5,y>>5,z>>5)[((y&31)*32+(z&31))*32+(x&31)]=b;
+ const c=[x>>5,y>>5,z>>5],l=[x&31,y&31,z&31];remesh(...c);wdirty=true;
  if(AOL){const r=AOL==3?2:1,seen=new Set([c.join()]);
-  for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){const n=[(x+dx)>>4,(y+dy)>>4,(z+dz)>>4],k=n.join();if(seen.has(k))continue;seen.add(k);if(n[1]>=0&&n[1]<12)remesh(...n)}}
- else for(let a=0;a<3;a++)for(const[e,o]of[[0,-1],[15,1]])if(l[a]==e){const n=[...c];n[a]+=o;if(n[1]>=0&&n[1]<12)remesh(...n)}}
+  for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){const n=[(x+dx)>>5,(y+dy)>>5,(z+dz)>>5],k=n.join();if(seen.has(k))continue;seen.add(k);if(n[1]>=0&&n[1]<6)remesh(...n)}}
+ else for(let a=0;a<3;a++)for(const[e,o]of[[0,-1],[31,1]])if(l[a]==e){const n=[...c];n[a]+=o;if(n[1]>=0&&n[1]<6)remesh(...n)}}
 
 const EDITS=new Map(),MP={have:new Set(),want:[],name:'',lastInv:'',ws:null,url:'',lobby:'',players:new Map(),id:0,tries:0,ready:false,joined:false,status:'',last:'',lt:0,rt:0};
 const NB6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -1086,7 +1097,11 @@ function isSlimSkin(c){try{const g=c.getContext('2d'),px=(x,y,w,h)=>g.getImageDa
   (mostlyClear(54,36,2,12)&&used(44,36,3,12))||(mostlyClear(62,52,2,12)&&used(52,52,3,12))}catch(e){return false}}
 const setSlim=on=>{armSlim(pArmR,'armR',on);armSlim(pArmL,'armL',on)},pvSlim=on=>{armSlim(pv.aR,'armR',on);armSlim(pv.aL,'armL',on)};
 
-const box=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004)),new THREE.LineBasicMaterial({color:0x000000}));box.visible=false;scene.add(box);
+/* hovered block: bold solid white outline + a pale white cover (COVER_OPACITY 0.1 = 10%) */
+const box=(()=>{const g=new THREE.Group(),T=.035,H=.5,COVER_OPACITY=.1,wm=new THREE.MeshBasicMaterial({color:0xffffff,fog:false});
+ for(const a of[-H,H])for(const b of[-H,H]){for(const[sx,sy,sz,px,py,pz]of[[1+T,T,T,0,a,b],[T,1+T,T,a,0,b],[T,T,1+T,a,b,0]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),wm);m.position.set(px,py,pz);g.add(m)}}
+ const cv=new THREE.Mesh(new THREE.BoxGeometry(1.006,1.006,1.006),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:COVER_OPACITY,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));cv.renderOrder=2;g.add(cv);
+ g.visible=false;scene.add(g);return g})();
 scene.add(camera);
 const HM=new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5,fog:false});
 const hand=new THREE.Mesh(new THREE.BufferGeometry(),HM);hand.renderOrder=999;hand.frustumCulled=false;hand.visible=false;const hs=new THREE.Scene(),hcam=new THREE.PerspectiveCamera(70,1,.05,10);const hg=new THREE.Group();hs.add(hg);hg.add(hand);let handId=-1;
@@ -1129,16 +1144,16 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 addEventListener('resize',resize);resize();
 
 /* ---------- settings ---------- */
-let RH=6,RV=3,dirty=true,wasUw=false,baseFov=80,cf=80,uwFar=30,lastDk=0;
+let RH=3,RV=2,dirty=true,wasUw=false,baseFov=80,cf=80,uwFar=30,lastDk=0;
 let fogPct=100,fogOn=true;
-function fog(){const f=wasUw?uwFar:Math.max(24,(RH*16-8)*fogPct/100),off=!wasUw&&!fogOn;scene.fog.far=off?1e6:f;scene.fog.near=off?1e6-1:wasUw?.5:f*.55}
+function fog(){const f=wasUw?uwFar:Math.max(24,(RH*32-8)*fogPct/100),off=!wasUw&&!fogOn;scene.fog.far=off?1e6:f;scene.fog.near=off?1e6-1:wasUw?.5:f*.55}
 function sl(){RH=+$('rh').value;RV=+$('rv').value;baseFov=cf=+$('fov').value;fogPct=+$('fd').value;fogOn=true;$('vfd').textContent=fogPct+'%';camera.fov=cf;camera.updateProjectionMatrix();
  $('vh').textContent=RH+' chunks';$('vv').textContent=RV+' chunks';$('vf').textContent=baseFov+'°';
  fog();dirty=true;if(MENU.on)applyEnv(MENU.env)}
 ['rh','rv','fd','fov'].forEach(i=>$(i).oninput=sl);sl();
 const AON=['Off','Low','Medium','High'];
 function sao(re){AOL=+$('ao').value;$('vao').textContent=AON[AOL];
- if(re){const cx=pos[0]/16,cz=pos[2]/16,cy=pos[1]/16;[...meshes.keys()].sort((a,b)=>{const f=k=>{const[i,j,l]=k.split(',').map(Number);return(i+.5-cx)**2+(j+.5-cy)**2+(l+.5-cz)**2};return f(a)-f(b)}).forEach(k=>dc.add(k))}}
+ if(re){const cx=pos[0]/32,cz=pos[2]/32,cy=pos[1]/32;[...meshes.keys()].sort((a,b)=>{const f=k=>{const[i,j,l]=k.split(',').map(Number);return(i+.5-cx)**2+(j+.5-cy)**2+(l+.5-cz)**2};return f(a)-f(b)}).forEach(k=>dc.add(k))}}
 $('ao').oninput=()=>sao(true);sao(false);
 function sc(){CR=+$('cd').value;CY=+$('chh').value;$('vcd').textContent=CR*12+' blocks';$('vch').textContent='y '+CY;cb=[1e9,1e9,1e9]}
 ['cd','chh'].forEach(i=>$(i).oninput=sc);sc();
@@ -1286,7 +1301,7 @@ let vx=0,vy=0,vz=0,yaw=0,pitch=0,onG=false,fly=false,view=0,locked=false,isInv=f
 const hit=()=>{const[x,y,z]=pos;for(let i=Math.floor(x-.3);i<=Math.floor(x+.3);i++)for(let j=Math.floor(y);j<=Math.floor(y+PH);j++)for(let k=Math.floor(z-.3);k<=Math.floor(z+.3);k++){const bb=getB(i,j,k);if(SOLID[bb]||(SHP[bb]&&shapeHit(bb,i,j,k,x,y,z)))return true}return false};
 const insideBlock=()=>{const[x,y,z]=pos;for(let i=Math.floor(x-.3);i<=Math.floor(x+.3);i++)for(let j=Math.floor(y);j<=Math.floor(y+PH);j++)for(let k=Math.floor(z-.3);k<=Math.floor(z+.3);k++)if(getB(i,j,k))return true;return false};
 function clearBlockOverlap(){let moved=false;while(insideBlock()&&pos[1]<250){pos[1]++;moved=true}if(moved)vy=0;return moved}
-const inSpawnChunk=(x,z)=>(Math.floor(x)>>4)==(Math.floor(SP[0])>>4)&&(Math.floor(z)>>4)==(Math.floor(SP[2])>>4);
+const inSpawnChunk=(x,z)=>(Math.floor(x)>>5)==(Math.floor(SP[0])>>5)&&(Math.floor(z)>>5)==(Math.floor(SP[2])>>5);
 const mv=(a,v)=>{const o=pos[a];pos[a]+=v;let bad=hit();
  if(!bad&&a!=1&&crouching&&onG){pos[1]-=.1;bad=!hit();pos[1]+=.1}
  if(bad)pos[a]=o;return bad};
@@ -1506,10 +1521,18 @@ function launch(lb){if(!nameOk())return;let url=null;
  if(lb){url=mpUrl(lb,pend);if(!url){$('lobmsg').textContent='Enter your server address (wss://...) to play online.';$('lobsrvw').style.display='block';return}}
  lsSet('cc_name',cleanName($('lobname').value));if(signed()&&lb)lsSet('cc_lobby',lb);$('lobmsg').textContent='';$('lob').style.display='none';
  mpLeave();startGame(pend);beginGame(url,lb)}
-$('lobplay').onclick=async()=>{if(!nameOk())return;if(!signed())return launch('');
- const b=srvBase();let lb='';
- if(b){$('lobmsg').textContent='Looking for a lobby...';try{const r=await fetch(b.replace(/^ws/,'http')+'/lobbies?mode='+pend,{cache:'no-store'}),j=await r.json(),L=(j.lobbies||[]).filter(x=>x.count>0&&x.count<(j.max||20)).sort((x,y)=>y.count-x.count);if(L.length)lb=L[0].name}catch(e){}
-  $('lobmsg').textContent=lb?'':'No lobby with players found - starting solo.'}
+const isOffline=()=>!signed()||!navigator.onLine;
+function lobPlayLabel(){$('lobplay').textContent=isOffline()?'Play Offline':'Quick Play'}
+addEventListener('online',lobPlayLabel);addEventListener('offline',lobPlayLabel);
+/* Quick Play: look for the most popular open lobby that already has players in it; Play Offline = solo world */
+$('lobplay').onclick=async()=>{if(!nameOk())return;if(isOffline())return launch('');
+ const b=srvBase(),btn=$('lobplay'),msg=$('lobmsg');let lb='';
+ if(b){btn.disabled=true;msg.textContent='Searching for popular lobbies...';
+  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),6000);
+   const r=await fetch(b.replace(/^ws/,'http')+'/lobbies?mode='+pend,{cache:'no-store',signal:ctl.signal});clearTimeout(to);
+   if(r.ok){const j=await r.json(),mx=j.max||20,L=(j.lobbies||[]).filter(x=>x&&x.name&&x.count>0&&x.count<mx).sort((x,y)=>y.count-x.count||String(x.name).localeCompare(String(y.name)));if(L.length)lb=String(L[0].name)}}catch(e){}
+  btn.disabled=false;
+  if(!lb){msg.textContent='No lobby with players found - starting solo.';await sleep(900)}}
  launch(lb)};
 $('lobjoin').onclick=()=>{$('lobrow').style.display='flex';$('lobin').focus()};
 $('lobgo').onclick=()=>{if(!signed())return $('lobmsg').textContent='Sign in with Google to join a lobby.';const lb=$('lobin').value.trim();if(!lb)return $('lobmsg').textContent='Enter a lobby name or code.';if(!nameOk())return;launch(lb)};
@@ -1568,7 +1591,7 @@ function chatSubmit(){const t=$('chi').value.replace(/[\u0000-\u001f]/g,'').trim
  if(!MP.ws){chatAdd('','You are alone here - chat needs a multiplayer lobby. Commands still work (/help).',1);return}chatLast=n;mpSend({t:'c',m:t.slice(0,120)})}
 function tpTo(x,y,z){pos[0]=x;pos[1]=Math.max(1,Math.min(250,y));pos[2]=z;vx=vy=vz=0;clearBlockOverlap();syncPos();dirty=true}
 function goToSpawn(){if(inSpawnChunk(pos[0],pos[2])){chatAdd('','You can only teleport to spawn from outside the spawn chunk.',1);return false}
- const cx=Math.floor(SP[0]/16),cz=Math.floor(SP[2]/16),x=cx*16+Math.floor(Math.random()*16)+.5,z=cz*16+Math.floor(Math.random()*16)+.5;
+ const cx=Math.floor(SP[0]/32),cz=Math.floor(SP[2]/32),x=cx*32+Math.floor(Math.random()*32)+.5,z=cz*32+Math.floor(Math.random()*32)+.5;
  tpTo(x,H(Math.floor(x),Math.floor(z))+3,z);return true}
 function runCmd(t){const a=t.slice(1).trim().split(/\s+/),c=(a.shift()||'').toLowerCase(),say=m=>chatAdd('',m,1);
  if(c=='help'){say('Commands: /help  /tp <player | x y z>  /spawn  /players  /home [name]  /resettime')}
@@ -1654,10 +1677,30 @@ $('hsk').innerHTML=ICO.shirt+'<b></b>';$('hut').innerHTML=ICO.list+'<b></b>';$('
 $('mut').innerHTML=ICO.list;$('msk').innerHTML=ICO.shirt;$('mcm').innerHTML=ICO.cam;
  $('hsk').onclick=()=>synK('keydown','KeyN');$('hut').onclick=()=>{if(bOpen)bClose(true);else openWin('b')};$('hcm').onclick=()=>synK('keydown','KeyP');
 renderControls();
-/* ---------- fullscreen ---------- */
+/* ---------- fullscreen ----------
+   Fast fullscreen   = the Fullscreen API (Fullscreen button / prompt). Esc leaves it. Chromium also lets us lock Ctrl+W/T/N here.
+   Proper fullscreen = the browser's own F11 mode. Esc does nothing there, only F11 leaves it.
+   In both modes closing the tab asks for confirmation (beforeunload) so Ctrl + W can not silently quit the game. */
 const FSOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-function toggleFs(){const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch(()=>{})}
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsProper=()=>{if(fsEl())return false;try{if(matchMedia('(display-mode: fullscreen)').matches)return true}catch(e){}return screen.height>400&&innerWidth>=screen.width-1&&innerHeight>=screen.height-1};
+const fsAny=()=>!!fsEl()||fsProper();
+function goFast(){const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return Promise.resolve();let r;try{r=rq.call(el)}catch(e){return Promise.resolve()}return Promise.resolve(r).catch(()=>{})}
+function toggleFs(){if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else if(fsProper())showToast('Press F11 to leave fullscreen');else goFast()}
 $('fsb').onclick=toggleFs;$('fsb2').onclick=toggleFs;if(!FSOK)$('fsb2').style.display='none';
+function kbLock(on){try{const k=navigator.keyboard;if(!k)return;if(on&&k.lock)k.lock(['KeyW','KeyT','KeyN']).catch(()=>{});else if(!on&&k.unlock)k.unlock()}catch(e){}}
+const FSP={ask:true};
+function fsqShow(){if($('fsq').style.display=='flex')return;$('fsq').style.display='flex';if(locked)document.exitPointerLock()}
+function fsqHide(relock){$('fsq').style.display='none';if(relock&&scr=='game')cv.requestPointerLock()}
+$('fsqy').onclick=()=>{fsqHide(false);goFast().then(()=>{if(scr=='game')cv.requestPointerLock()})};
+$('fsqn').onclick=()=>{FSP.ask=false;fsqHide(true)};
+const fsChange=()=>{const on=!!fsEl();kbLock(on);if(on){FSP.ask=true;fsqHide(false)}};
+document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
+addEventListener('keydown',e=>{
+ if($('fsq').style.display=='flex'){if(e.code=='Enter'||e.code=='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();$('fsqy').click()}else if(e.code=='Escape'){e.preventDefault();e.stopImmediatePropagation();$('fsqn').click()}return}
+ if(e.ctrlKey&&e.code=='KeyW'&&fsAny()){e.preventDefault();e.stopImmediatePropagation();return}
+ if((e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat&&FSOK&&FSP.ask&&scr=='game'&&!TOUCH&&!fsAny())fsqShow()},true);
+addEventListener('beforeunload',e=>{if(fsAny()){e.preventDefault();e.returnValue=''}});
 /* ---------- click outside a window closes it ---------- */
 addEventListener('mousedown',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('ov')){const x=t.querySelector('.xb');if(x)x.click()}});
 /* ---------- B menu ---------- */
@@ -1692,7 +1735,7 @@ function tprShow(from,name){TPR.cur={from,name};$('tptn').textContent=name;$('tp
 function tprAnswer(ok,silent){const c=TPR.cur;if(!c)return;TPR.cur=null;clearTimeout(TPR.to);$('tpt').style.display='none';mpSend({t:'tpa',to:c.from,ok});if(!silent)chatAdd('',(ok?'Accepted':'Denied')+' the teleport request from '+c.name+'.',1)}
 $('tpy').onclick=()=>tprAnswer(true);$('tpx').onclick=()=>tprAnswer(false);
 /* ---------- spawn protection (multiplayer) ---------- */
-const SAFE_CH=1;let safeT=0;const claims=new Map(),myUid=()=>window.MCAuth&&MCAuth.user?MCAuth.user.uid:'',ckey2=(x,z)=>(Math.floor(x)>>4)+','+(Math.floor(z)>>4);
+const SAFE_CH=1;let safeT=0;const claims=new Map(),myUid=()=>window.MCAuth&&MCAuth.user?MCAuth.user.uid:'',ckey2=(x,z)=>(Math.floor(x)>>5)+','+(Math.floor(z)>>5);
 function claimCount(){let n=0;for(const c of claims.values())if(c.o==myUid())n++;for(const t of inv)if(t&&t.id==126)n+=t.n;if(cur&&cur.id==126)n+=cur.n;return n}
 function protMsg(x,z){if(safeAt(x,z))return 'The spawn area is protected.';if(!MP.url||MENU.on)return null;const c=claims.get(ckey2(x,z));return c&&c.o!==myUid()?'This chunk is claimed by '+c.n+'.':null}
 const pendClaim=new Map(),claimBanned=(x,z)=>x>=-420&&x<=420&&z>=-420&&z<=420,isInter=b=>b==29||b==30||b==44||b==47||!!TOPEN[b]||!!TCL[b]||DBASE(b)>=0;
@@ -1706,10 +1749,10 @@ function claimPlaceMsg(btn,x,z){if(btn!=2||!MP.url)return null;const it=inv[slot
  if(pendClaim.has(k))return 'A Claimstone is already being placed in this chunk.';
  let n=pendClaim.size;for(const q of claims.values())if(q.o==myUid())n++;
  return n>=8?'You can place at most 8 Claimstones in this lobby.':null}
-const safeAt=(x,z)=>!!MP.url&&!MENU.on&&Math.abs((Math.floor(x)>>4)-(Math.floor(SP[0])>>4))<=SAFE_CH&&Math.abs((Math.floor(z)>>4)-(Math.floor(SP[2])>>4))<=SAFE_CH;
+const safeAt=(x,z)=>!!MP.url&&!MENU.on&&Math.abs((Math.floor(x)>>5)-(Math.floor(SP[0])>>5))<=SAFE_CH&&Math.abs((Math.floor(z)>>5)-(Math.floor(SP[2])>>5))<=SAFE_CH;
 function safeMsg(t){const n=performance.now();if(n-safeT>2000){safeT=n;chatAdd('',t||'The spawn area is protected.',1)}}
-const inReset=(x,z)=>{const a=Math.floor(x)>>4,b=Math.floor(z)>>4;return a>=-26&&a<=25&&b>=-26&&b<=25};
-function resetArea(){for(const k of [...chunks.keys()]){const p=k.split(',');if(+p[0]>=-26&&+p[0]<=25&&+p[2]>=-26&&+p[2]<=25){chunks.delete(k);const m=meshes.get(k);if(m){rm(m);meshes.delete(k)}}}
+const inReset=(x,z)=>{const a=Math.floor(x)>>5,b=Math.floor(z)>>5;return a>=-13&&a<=12&&b>=-13&&b<=12};
+function resetArea(){for(const k of [...chunks.keys()]){const p=k.split(',');if(+p[0]>=-13&&+p[0]<=12&&+p[2]>=-13&&+p[2]<=12){chunks.delete(k);const m=meshes.get(k);if(m){rm(m);meshes.delete(k)}}}
  for(const M of [CH,FUR,DOORS])for(const k of [...M.keys()]){const p=k.split(',');if(inReset(+p[0],+p[2]))M.delete(k)}
  dirty=true;while(hit()&&pos[1]<250)pos[1]++;chatAdd('','The spawn area was reset.',1)}
 /* ---------- touch controls ---------- */
@@ -1764,7 +1807,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSe
 $('lobname').value=cleanName(lsGet('cc_name'));
 const needSrv=()=>!MP_SERVER&&!/^https?:$/.test(location.protocol);
 function lobOpen(){if(!nameOk())return;const sg=signed();$('lobjoin').disabled=!sg;$('lobrow').style.display='none';$('lobin').value=sg?lsGet('cc_lobby'):'';$('lobsrv').value=lsGet('cc_server');
- $('lobsrvw').style.display=sg&&needSrv()?'block':'none';$('lobmsg').textContent=sg?'':'Sign in to play Online. Without signing in you play solo and nothing is saved.';$('lob').style.display='flex';$('lobin').focus()}
+ lobPlayLabel();$('lobsrvw').style.display=sg&&needSrv()?'block':'none';$('lobmsg').textContent=sg?'':'Sign in to play Online. Without signing in you play solo and nothing is saved.';$('lob').style.display='flex';$('lobin').focus()}
 $('lobsrv').onkeydown=e=>{if(e.key=='Enter')$('lobplay').click()};
 function mpUrl(lobby,mode){const f=$('lobsrv').value.trim();let b=f||MP_SERVER;if(!b){if(!/^https?:$/.test(location.protocol))return null;b=location.origin}
  b=b.replace(/^http/,'ws').replace(/\/+$/,'');if(!/^wss?:\/\//.test(b))b='wss://'+b;if(f)lsSet('cc_server',f);
@@ -1791,6 +1834,7 @@ function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad ser
  ws.onmessage=e=>{if(MP.ws===ws)mpMsg(e.data)};
  ws.onclose=ev=>{if(MP.ws!==ws)return;MP.ws=null;MP.ready=false;mpClear();
   if(ev.code==4001){MP.url='';mpStatus('Lobby is full');return}
+  if(ev.code==4010){MP.url='';mpStatus('Disconnected: suspicious movement');return}
   if(ev.code==4005){MP.url='';mpStatus('Sign in with Google to play multiplayer');return}
   if(ev.code==4002||ev.code==4003){MP.url='';mpStatus(ev.code==4002?'That name is already taken in this lobby. Go back and pick another.':'Invalid name.');return}
   if(MP.url&&MP.tries<8){MP.tries++;mpStatus('Disconnected, retrying...');MP.rt=setTimeout(mpOpen,Math.min(8000,500*2**MP.tries))}else{MP.url='';mpStatus('Could not reach the server');$('mps').textContent='Could not reach the server (solo mode)'}};
@@ -1819,12 +1863,12 @@ function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  case'full':mpStatus('Lobby is full');break}}
 /* apply a block change from another player without echoing it back; remeshing is deferred to the frame loop */
 function mpApply(x,y,z,b,d){if(!(y>=0&&y<=191))return;const k=x+','+y+','+z,old=getB(x,y,z);
- chunk(x>>4,y>>4,z>>4)[((y&15)*16+(z&15))*16+(x&15)]=b;wdirty=true;
+ chunk(x>>5,y>>5,z>>5)[((y&31)*32+(z&31))*32+(x&31)]=b;wdirty=true;
  if(d==null)DOORS.delete(k);else DOORS.set(k,d);
  if(old==47&&b!=47)CH.delete(k);if((old==30||old==44)&&b!=30&&b!=44)FUR.delete(k);
- const ks=new Set(),r=AOL?(AOL==3?2:1):0,add=(a,b2,c)=>{if(b2>=0&&b2<12)ks.add(a+','+b2+','+c)};
- if(r){for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)for(let l=-r;l<=r;l++)add((x+i)>>4,(y+j)>>4,(z+l)>>4)}
- else{const cx=x>>4,cy=y>>4,cz=z>>4,lx=x&15,ly=y&15,lz=z&15;add(cx,cy,cz);if(lx==0)add(cx-1,cy,cz);if(lx==15)add(cx+1,cy,cz);if(ly==0)add(cx,cy-1,cz);if(ly==15)add(cx,cy+1,cz);if(lz==0)add(cx,cy,cz-1);if(lz==15)add(cx,cy,cz+1)}
+ const ks=new Set(),r=AOL?(AOL==3?2:1):0,add=(a,b2,c)=>{if(b2>=0&&b2<6)ks.add(a+','+b2+','+c)};
+ if(r){for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)for(let l=-r;l<=r;l++)add((x+i)>>5,(y+j)>>5,(z+l)>>5)}
+ else{const cx=x>>5,cy=y>>5,cz=z>>5,lx=x&31,ly=y&31,lz=z&31;add(cx,cy,cz);if(lx==0)add(cx-1,cy,cz);if(lx==31)add(cx+1,cy,cz);if(ly==0)add(cx,cy-1,cz);if(ly==31)add(cx,cy+1,cz);if(lz==0)add(cx,cy,cz-1);if(lz==31)add(cx,cy,cz+1)}
  for(const q of ks)dc.add(q)}
 /* ---- remote players ---- */
 function mpAdd(o){if(MP.players.has(o.id))mpDrop(o.id);
@@ -1852,7 +1896,7 @@ function mpPos(q,m){if(![m.x,m.y,m.z,m.yaw,m.pitch].every(Number.isFinite))retur
 function mpDrop(id){const q=MP.players.get(id);if(!q)return;MP.players.delete(id);scene.remove(q.g);scene.remove(q.tag);scene.remove(q.sh);
  q.g.traverse(o=>{if(o.geometry&&o!==q.it)o.geometry.dispose()});if(q.own)q.it.geometry.dispose();q.mat.dispose();q.matO.dispose();q.tx.dispose();q.tag.material.map.dispose();q.tag.material.dispose()}
 function mpClear(){for(const id of [...MP.players.keys()])mpDrop(id)}
-function lineClear(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,n=Math.ceil(Math.hypot(dx,dy,dz)/.35);for(let i=1;i<n;i++){const t=i/n,x=Math.floor(ax+dx*t),y=Math.floor(ay+dy*t),z=Math.floor(az+dz*t);if(y<0||y>191)continue;const c=chunks.get((x>>4)+','+(y>>4)+','+(z>>4));if(c&&OP[c[((y&15)*16+(z&15))*16+(x&15)]])return false}return true}
+function lineClear(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,n=Math.ceil(Math.hypot(dx,dy,dz)/.35);for(let i=1;i<n;i++){const t=i/n,x=Math.floor(ax+dx*t),y=Math.floor(ay+dy*t),z=Math.floor(az+dz*t);if(y<0||y>191)continue;const c=chunks.get((x>>5)+','+(y>>5)+','+(z>>5));if(c&&OP[c[((y&31)*32+(z&31))*32+(x&31)]])return false}return true}
 function mpFrame(dt){if(!MP.players.size)return;const k=Math.min(1,12*dt);
  for(const q of MP.players.values()){if(!q.has){q.g.visible=false;q.tag.visible=false;q.sh.visible=false;continue}
   const ox=q.x,oy=q.y,oz=q.z;q.x+=(q.tx_-q.x)*k;q.y+=(q.ty-q.y)*k;q.z+=(q.tz-q.z)*k;
@@ -1867,7 +1911,7 @@ function mpFrame(dt){if(!MP.players.size)return;const k=Math.min(1,12*dt);
   const d2=(q.x-pos[0])**2+(q.z-pos[2])**2;q.tag.position.set(q.x,q.y+2.15-.3*q.cr,q.z);let tv=d2<64*64;
   if(tv&&q.c){q.vt=(q.vt||0)-dt;if(q.vt<=0){q.vt=.1;q.seen=lineClear(camera.position.x,camera.position.y,camera.position.z,q.x,q.y+1.4,q.z)}tv=q.seen!==false}
   q.tag.visible=tv;
-  if(d2<(RH*16)**2)putShadow(q.sh,q.x,q.y+.05,q.z,.9);else q.sh.visible=false}}
+  if(d2<(RH*32)**2)putShadow(q.sh,q.x,q.y+.05,q.z,.9);else q.sh.visible=false}}
 /* send my state ~15x/s (and once a second when standing still) */
 function mpSendState(){if(!MP.ws||MP.ws.readyState!=1||!MP.ready||scr!='game')return;const now=performance.now(),sw=swing>.5?1:0,h=inv[slot]?inv[slot].id:0,c=crouching?1:0,
  key=[pos[0].toFixed(2),pos[1].toFixed(2),pos[2].toFixed(2),yaw.toFixed(2),pitch.toFixed(2),h,c].join();
@@ -1877,9 +1921,10 @@ setInterval(mpSendState,66);
 
 /* ---------- main loop ---------- */
 let queue=[],lastC='',last=performance.now();
-let ug=false;const deep=(a,b,c)=>{if(MENU.on){const k=MENU.bb;return!(k&&a>=k[0]&&a<=k[1]&&b>=k[2]&&b<=k[3]&&c>=k[4]&&c<=k[5])}return b*16+15<colH(a,c).mn-8};
-function plan(){if(MENU.hold)return;dirty=false;const cx=Math.floor(pos[0]/16),cy=Math.floor(pos[1]/16),cz=Math.floor(pos[2]/16),need=[];
- for(let dy=-RV;dy<=RV;dy++){const y=cy+dy;if(y<0||y>11)continue;
+let ug=false;const deep=(a,b,c)=>{if(MENU.on){const k=MENU.bb;return!(k&&a>=k[0]&&a<=k[1]&&b>=k[2]&&b<=k[3]&&c>=k[4]&&c<=k[5])}return b*32+31<colH(a,c).mn-8};
+let lastMeshT=0;
+function plan(){if(MENU.hold)return;dirty=false;const cx=Math.floor(pos[0]/32),cy=Math.floor(pos[1]/32),cz=Math.floor(pos[2]/32),need=[];
+ for(let dy=-RV;dy<=RV;dy++){const y=cy+dy;if(y<0||y>5)continue;
   for(let dx=-RH;dx<=RH;dx++)for(let dz=-RH;dz<=RH;dz++){const q=dx*dx+dz*dz;if(q>RH*RH)continue;
    if(!meshes.has((cx+dx)+','+y+','+(cz+dz))&&((ug&&!MENU.on)||!deep(cx+dx,y,cz+dz)))need.push([q+dy*dy*4,cx+dx,y,cz+dz])}}
  queue=need.sort((a,b)=>b[0]-a[0]);
@@ -1889,10 +1934,12 @@ function frame(t){requestAnimationFrame(frame);
  const dt=Math.min(.05,(t-last)/1000);last=t;if(isInv&&skMode)pvRender(dt);
 if(locked||isInv||chatOpen||scr=='game'){update(dt);tickEnts(dt);mineTick(dt);furnTick(dt);if(held==2){cd-=dt;if(cd<=0){act(2);cd=.5}}}
  if(scr=='main'&&MENU.rot&&MENU.sch){MENU.a+=dt*.07*MENU.env.speed;if(!MENU.inside){pos[0]=MENU.ctr[0]+Math.sin(MENU.a)*MENU.R;pos[2]=MENU.ctr[2]+Math.cos(MENU.a)*MENU.R}yaw=MENU.a}
- {const cc0=colH(Math.floor(pos[0]/16),Math.floor(pos[2]/16)),sf=cc0.h[(Math.floor(pos[2])&15)*16+(Math.floor(pos[0])&15)],un=ug?pos[1]<sf+2:pos[1]<sf-3;if(un!=ug){ug=un;dirty=true}}
- const ck=pos.map(v=>Math.floor(v/16)).join();if(ck!=lastC){lastC=ck;dirty=true}
+ {const cc0=colH(Math.floor(pos[0]/32),Math.floor(pos[2]/32)),sf=cc0.h[(Math.floor(pos[2])&31)*32+(Math.floor(pos[0])&31)],un=ug?pos[1]<sf+2:pos[1]<sf-3;if(un!=ug){ug=un;dirty=true}}
+ const ck=pos.map(v=>Math.floor(v/32)).join();if(ck!=lastC){lastC=ck;dirty=true}
  if(scr!='loading'){if(dirty)plan();
-  const t0=performance.now();while(queue.length&&performance.now()-t0<7){const[,a,b,c]=queue.pop();if(!meshes.has(a+','+b+','+c))remesh(a,b,c)}
+  const t0=performance.now(),xl=$('xcl').checked||MENU.on; // menu schematics always load as fast as possible; worlds follow External Chunk loading
+  if(xl){while(queue.length&&performance.now()-t0<7){const[,a,b,c]=queue.pop();if(!meshes.has(a+','+b+','+c))remesh(a,b,c)}}
+  else if(t0-lastMeshT>=40){while(queue.length){const[,a,b,c]=queue.pop();if(!meshes.has(a+','+b+','+c)){remesh(a,b,c);lastMeshT=t0;break}}} // off: one chunk every 40 ms
   const t1=performance.now();for(const k of dc){dc.delete(k);if(meshes.has(k))remesh(...k.split(',').map(Number));if(performance.now()-t1>5)break}}
  const tf=keys.KeyV&&locked?Math.max(10,baseFov*.25):Math.min(165,baseFov*(sprinting?1.16:1));cf+=(tf-cf)*Math.min(1,12*dt);
  if(Math.abs(camera.fov-cf)>.01){camera.fov=cf;camera.updateProjectionMatrix()}
@@ -1918,8 +1965,8 @@ if(locked||isInv||chatOpen||scr=='game'){update(dt);tickEnts(dt);mineTick(dt);fu
   if(uw==2)scene.fog.color.setRGB(.62,.12,.02);else if(uw)scene.fog.color.setRGB(.165-.15*dk,.365-.34*dk,.69-.55*dk);else scene.fog.color.set(0xc7e0fa);
   uwFar=uw==2?5:Math.max(10,32-22*dk);fog()}
  const h=(TOUCH&&!TAPDIR)?null:pray(!!inv[slot]&&inv[slot].id==15);box.visible=!!h;if(h)box.position.set(h.x+.5,h.y+.5,h.z+.5);
- const cc=colH(Math.floor(pos[0]/16),Math.floor(pos[2]/16)),lx=Math.floor(pos[0])&15,lz=Math.floor(pos[2])&15;
- hudMon(t,ck);
+ const cc=colH(Math.floor(pos[0]/32),Math.floor(pos[2]/32)),lx=Math.floor(pos[0])&31,lz=Math.floor(pos[2])&31;
+ hudMon(t,ck);cbUpdate();
  $('h3').textContent=fly?'Flying':'';
  mpFrame(dt);updClouds();renderer.clear();renderer.render(scene,camera);if(scr=='game'&&(hand.visible||fpArm.visible)){hcam.aspect=camera.aspect;hcam.updateProjectionMatrix();renderer.clearDepth();renderer.render(hs,hcam)}}
 /* ---------- loading screen ---------- */
@@ -1990,14 +2037,14 @@ const nz=(v,d)=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(+v)?+v:d;
 function normEntry(m){if(m.cam)return{...m};const f=String(m.load||m.file||''),ext=/\.(schem|schematic|nbt)$/i.test(f);
  return{name:m.name||f,file:ext?f:'assets/schematics/'+f+'.schem',alt:ext?null:'assets/schematics/'+f+'.schematic',pos:[nz(m.posX,0),nz(m.posY,0),nz(m.posZ,0)],cam:[nz(m.cameraX,0),nz(m.cameraY,64),nz(m.cameraZ,0)],yaw:nz(m.cameraYaw,0),pitch:nz(m.cameraPitch,0),orbit:!!m.orbit,
   env:{rh:nz(m.renderX,6),rv:nz(m.renderY,3),fd:nz(m.fogDistance,100),fov:nz(m.FOV??m.fov,80),speed:nz(m.speed,1),fog:m.fog!==false}}}
-function applyEnv(e){RH=e.rh;RV=e.rv;fogPct=e.fd;fogOn=e.fog!==false;baseFov=cf=Math.min(125,e.fov);camera.fov=cf;camera.updateProjectionMatrix();fog();dirty=true}
+function applyEnv(e){RH=Math.max(1,Math.ceil(e.rh/2));RV=Math.max(1,Math.ceil(e.rv/2));fogPct=e.fd;fogOn=e.fog!==false;baseFov=cf=Math.min(125,e.fov);camera.fov=cf;camera.updateProjectionMatrix();fog();dirty=true}
 function setActive(e){MENU.sch=e._s||null;MENU.name=e.name||'';MENU.off=(e.pos||[0,0,0]).slice();MENU.cam=(e.cam||[0,70,40]).slice();MENU.yaw=(e.yaw||0)*Math.PI/180;MENU.pitch=(e.pitch||0)*Math.PI/180;MENU.rot=!!e.orbit;MENU.env=Object.assign({},ENV0,e.env||{});MENU.env.rh=Math.min(12,MENU.env.rh)}
-function placeSch(){const s=MENU.sch,o=MENU.off.map(Math.round);let n=0;for(let y=0;y<s.H;y++){const Y=o[1]+y;if(Y<0||Y>191)continue;for(let z=0;z<s.L;z++)for(let x=0;x<s.W;x++){const b=s.out[(y*s.L+z)*s.W+x];if(!b)continue;const X=o[0]+x,Z=o[2]+z;chunk(X>>4,Y>>4,Z>>4)[((Y&15)*16+(Z&15))*16+(X&15)]=b;n++}}return n}
+function placeSch(){const s=MENU.sch,o=MENU.off.map(Math.round);let n=0;for(let y=0;y<s.H;y++){const Y=o[1]+y;if(Y<0||Y>191)continue;for(let z=0;z<s.L;z++)for(let x=0;x<s.W;x++){const b=s.out[(y*s.L+z)*s.W+x];if(!b)continue;const X=o[0]+x,Z=o[2]+z;chunk(X>>5,Y>>5,Z>>5)[((Y&31)*32+(Z&31))*32+(X&31)]=b;n++}}return n}
 function enterMenu(){MENU.on=true;chunks.clear();for(const[,a]of meshes)rm(a);meshes.clear();wdirty=true;
  const c=MENU.cam,s=MENU.sch,o=MENU.off.map(Math.round);MENU.bb=null;MENU.inside=false;
  if(s){MENU.ctr=[o[0]+s.W/2,0,o[2]+s.L/2];const dx=c[0]-MENU.ctr[0],dz=c[2]-MENU.ctr[2];MENU.R=Math.hypot(dx,dz)||1;
   MENU.inside=c[0]>=o[0]&&c[0]<=o[0]+s.W&&c[2]>=o[2]&&c[2]<=o[2]+s.L;MENU.a=MENU.inside?MENU.yaw:Math.atan2(dx,dz);
-  MENU.bb=[o[0]>>4,(o[0]+s.W-1)>>4,Math.max(0,o[1]>>4),Math.min(11,(o[1]+s.H-1)>>4),o[2]>>4,(o[2]+s.L-1)>>4];const tp=performance.now(),nb=placeSch();console.log('[menu] placed '+nb+' blocks in '+Math.round(performance.now()-tp)+'ms');if(!nb)console.warn('[menu] '+(MENU.name||'schematic')+' has no blocks inside the world (check posY / block palette)');const tm=performance.now(),iv=setInterval(()=>{if(!MENU.on||scr!='main')return clearInterval(iv);if(!queue.length&&!dirty){clearInterval(iv);splashDone();console.log('[menu] meshing finished in '+Math.round(performance.now()-tm)+'ms ('+meshes.size+' chunk meshes)')}},100)}
+  MENU.bb=[o[0]>>5,(o[0]+s.W-1)>>5,Math.max(0,o[1]>>5),Math.min(5,(o[1]+s.H-1)>>5),o[2]>>5,(o[2]+s.L-1)>>5];const tp=performance.now(),nb=placeSch();console.log('[menu] placed '+nb+' blocks in '+Math.round(performance.now()-tp)+'ms');if(!nb)console.warn('[menu] '+(MENU.name||'schematic')+' has no blocks inside the world (check posY / block palette)');const tm=performance.now(),iv=setInterval(()=>{if(!MENU.on||scr!='main')return clearInterval(iv);if(!queue.length&&!dirty){clearInterval(iv);splashDone();console.log('[menu] meshing finished in '+Math.round(performance.now()-tm)+'ms ('+meshes.size+' chunk meshes)')}},100)}
  pos[0]=c[0];pos[1]=c[1]-eyeH;pos[2]=c[2];vx=vy=vz=0;view=0;yaw=MENU.rot&&s?MENU.a:MENU.yaw;pitch=MENU.pitch;applyEnv(MENU.env);lastC=null}
 const SCACHE={};
 async function loadEntry(e){if(e._s)return e._s;const key=e.file;if(key&&SCACHE[key])return e._s=await SCACHE[key];
@@ -2083,19 +2130,23 @@ async function loadSkinFiles(){
   catch(e){console.warn('[skins] '+file+': using the built-in layer ('+(e&&e.message||'could not load the atlas')+')');return null}}));
  let n=0;for(const f of found)if(f){SKCAT[f[0]]=f[1];n++}if(n)skRefresh()}
 /* ---------- sound (synthesized; optional real files via sounds/sounds.json) ----------
+   Any name can have numbered variants (step_grass1, step_grass2, step_grass3 ... as many as you like): one is chosen at random each time.
+   Materials: dirt, grass, sand, snow, stone, wood, wool, glass (grass/sand/snow fall back to the dirt files, glass to stone, if you don't add their own).
    sounds.json maps a name to a file inside sounds/, e.g. {"place_dirt":"dirt_place.ogg","hit_stone":"stone_hit.ogg","break_wood":"wood_break.ogg","step_wool":"wool_step.ogg","ui_click":"click.ogg"}
-   events: place, hit (while mining), break (block finally breaks), step (walking), land (touching ground after a jump)  |  materials: dirt, stone, wood, wool
+   events: place, hit (while mining), break (block finally breaks), step (walking; also used when landing)  |  materials: dirt, stone, wood, wool
    extra names: water_splash, water_swim, lava_hiss, lava_pop, collect, chest_open, chest_close */
-const SND={ctx:null,master:null,noise:null,vol:1,buf:{}};
+const SND={ctx:null,master:null,noise:null,vol:1,buf:{},vars:{},last:{}},SNDFB={grass:'dirt',sand:'dirt',snow:'dirt',glass:'stone'};
+/* a sound name can have numbered variants (step_grass1, step_grass2, ...); one is picked at random, never the same twice in a row */
+function sndPick(n){const a=SND.vars[n];if(!a||!a.length)return null;if(a.length==1)return a[0];let i;do i=Math.random()*a.length|0;while(i==SND.last[n]);SND.last[n]=i;return a[i]}
 function sndCtx(){if(!SND.ctx){try{const c=new(window.AudioContext||window.webkitAudioContext)(),m=c.createGain(),k=c.createDynamicsCompressor();m.gain.value=SND.vol;m.connect(k);k.connect(c.destination);SND.ctx=c;SND.master=m;
   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=nb;sndLoad()}catch(e){return null}}
  if(SND.ctx.state=='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}
-function sndLoad(){fetch('sounds/sounds.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;for(const k in j){if(typeof j[k]!='string')continue;fetch('sounds/'+j[k]).then(r=>r.arrayBuffer()).then(b=>SND.ctx.decodeAudioData(b)).then(a=>{SND.buf[k]=a}).catch(()=>{})}}).catch(()=>{})}
-const MATS={dirt:{f:650,q:.7,t:'lowpass',d:.09,tone:0},stone:{f:1900,q:1.1,t:'bandpass',d:.08,tone:240,tt:'square'},wood:{f:1000,q:1.4,t:'bandpass',d:.09,tone:190,tt:'triangle'},wool:{f:380,q:.6,t:'lowpass',d:.11,tone:0}},
+function sndLoad(){fetch('sounds/sounds.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;for(const k in j){if(typeof j[k]!='string')continue;fetch('sounds/'+j[k]).then(r=>r.arrayBuffer()).then(b=>SND.ctx.decodeAudioData(b)).then(a=>{SND.buf[k]=a;const b=k.replace(/\d+$/,'');(SND.vars[b]||(SND.vars[b]=[])).push(a)}).catch(()=>{})}}).catch(()=>{})}
+const MATS={dirt:{f:650,q:.7,t:'lowpass',d:.09,tone:0},stone:{f:1900,q:1.1,t:'bandpass',d:.08,tone:240,tt:'square'},wood:{f:1000,q:1.4,t:'bandpass',d:.09,tone:190,tt:'triangle'},wool:{f:380,q:.6,t:'lowpass',d:.11,tone:0},grass:{f:900,q:.5,t:'lowpass',d:.1,tone:0},sand:{f:2600,q:.5,t:'bandpass',d:.12,tone:0},snow:{f:1500,q:.4,t:'lowpass',d:.13,tone:0},glass:{f:3800,q:2,t:'bandpass',d:.07,tone:1200,tt:'sine'}},
  EVS={land:{g:.7,d:1.5,p:.8},place:{g:.55,d:1,p:1},hit:{g:.38,d:.7,p:1.12},break:{g:.85,d:2.2,p:.82},step:{g:.3,d:.8,p:.95}},
  SNDW=new Set([6,7,17,18,29,47,90,91,92,96,97]);
 function sndPlay(mat,ev,v){const c=sndCtx(),m=MATS[mat],e=EVS[ev];if(!c||!m||!e||SND.vol<=0)return;v=v==null?1:v;if(v<.02)return;
- const now=c.currentTime,ext=SND.buf[ev+'_'+mat],out=c.createGain();out.connect(SND.master);
+ const now=c.currentTime,ext=sndPick(ev+'_'+mat)||(SNDFB[mat]&&sndPick(ev+'_'+SNDFB[mat])),out=c.createGain();out.connect(SND.master);
  if(ext){const s=c.createBufferSource();s.buffer=ext;s.playbackRate.value=.94+Math.random()*.12;s.connect(out);out.gain.value=v;s.start(now);return}
  const r=.9+Math.random()*.2,bursts=ev=='break'?2:1;
  for(let b=0;b<bursts;b++){const t0=now+b*.06,d=m.d*e.d/(b?1.3:1),n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
@@ -2110,12 +2161,12 @@ function sndUI(){const c=sndCtx();if(!c||SND.vol<=0)return;const ext=SND.buf.ui_
  out.gain.setValueAtTime(.0001,now);out.gain.linearRampToValueAtTime(.12,now+.003);out.gain.exponentialRampToValueAtTime(.0001,now+.07);o.connect(out);o.start(now);o.stop(now+.09)}
 function sndMat(b){const B=BL[b];if(!B||B.k=='liquid'||B.k=='lava'||B.k=='item')return null;
  if(b>=128&&b<=143)return'wool';if(SNDW.has(b)||B.k=='door'||B.k=='trap'||B.k=='ladder')return'wood';
- if(b==1||b==2||b==12||b==13||b==124||b==160||B.k=='plant'||(B.k=='leaf'&&b!=46))return'dirt';return'stone'}
+ if(b==46)return'glass';if(b==12)return'sand';if(b==13)return'snow';if(b==1||B.k=='plant'||B.k=='leaf')return'grass';if(b==2||b==124||b==160)return'dirt';return'stone'}
 function blkSnd(ev,b,x,y,z){const m=sndMat(b);if(!m)return;const d=Math.hypot(x+.5-pos[0],y+.5-pos[1],z+.5-pos[2]);sndPlay(m,ev,Math.max(0,1-d/28))}
 
 function sndFx(name,v){const c=sndCtx();if(!c||SND.vol<=0)return;v=v==null?1:v;if(v<.02)return;
  const now=c.currentTime,out=c.createGain();out.connect(SND.master);out.gain.value=1;
- const ext=SND.buf[name];if(ext){const s=c.createBufferSource();s.buffer=ext;s.playbackRate.value=.95+Math.random()*.1;s.connect(out);out.gain.value=v;s.start(now);return}
+ const ext=sndPick(name);if(ext){const s=c.createBufferSource();s.buffer=ext;s.playbackRate.value=.95+Math.random()*.1;s.connect(out);out.gain.value=v;s.start(now);return}
  const nz=(t0,d,type,f0,f1,q,g)=>{const n=c.createBufferSource(),f=c.createBiquadFilter(),G=c.createGain();n.buffer=SND.noise;n.playbackRate.value=.9+Math.random()*.2;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+d);n.connect(f);f.connect(G);G.connect(out);G.gain.setValueAtTime(.0001,t0);G.gain.linearRampToValueAtTime(v*g,t0+Math.min(.02,d/3));G.gain.exponentialRampToValueAtTime(.0001,t0+d);n.start(t0,Math.random()*.3);n.stop(t0+d+.02)};
  const tn=(t0,d,type,f0,f1,g)=>{const o=c.createOscillator(),G=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+d);G.gain.setValueAtTime(.0001,t0);G.gain.linearRampToValueAtTime(v*g,t0+.005);G.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(G);G.connect(out);o.start(t0);o.stop(t0+d+.02)};
  switch(name){
@@ -2126,7 +2177,7 @@ function sndFx(name,v){const c=sndCtx();if(!c||SND.vol<=0)return;v=v==null?1:v;i
   case'collect':tn(now,.09,'sine',520,980,.22);tn(now+.05,.09,'sine',780,1300,.16);break;
   case'chest_open':nz(now,.3,'bandpass',480,900,3,.2);tn(now,.3,'sawtooth',110,190,.035);nz(now+.28,.05,'bandpass',2000,1500,2,.25);break;
   case'chest_close':tn(now,.15,'sine',150,60,.55);nz(now,.09,'lowpass',950,300,1,.45);nz(now+.02,.04,'bandpass',2200,1600,2,.18);break}}
-function landSound(v){const b=getB(Math.floor(pos[0]),Math.floor(pos[1]-.05),Math.floor(pos[2])),m=sndMat(b);if(!m)return;sndPlay(m,'land',Math.min(1,.45+(-v)/16)*(crouching?.5:1))}
+function landSound(v){const b=getB(Math.floor(pos[0]),Math.floor(pos[1]-.05),Math.floor(pos[2])),m=sndMat(b);if(!m)return;sndPlay(m,'step',Math.min(1.4,.7+(-v)/12)*(crouching?.5:1))}
 let wasW=false,wasL=false,swimT=0,lavaAmb=0,colT=0;
 function fluidSound(dt,w,lv,pvy){if(scr!='game')return;
  const inW=!!w&&!fly,inL=!!lv;
@@ -2152,11 +2203,19 @@ function hudMon(t,ck){MON.n++;if(t-MON.t>=500){MON.fps=Math.round(MON.n*1000/(t-
  monSet('mfp',$('sfp').checked,'FPS\n'+MON.fps);
  monSet('mpo',$('shc').checked,'Position '+pos[0].toFixed(2)+' '+pos[1].toFixed(1)+' '+pos[2].toFixed(2));
  monSet('mck',$('shk').checked,'Chunk '+ck.split(',').join(' '))}
+/* ---------- chunk borders: grid on the walls of the chunk the player stands in ---------- */
+const CB=(()=>{const S=32,g=new THREE.Group(),grid=[],edge=[],L=(a,b,c,d,e,f)=>grid.push(a,b,c,d,e,f),E=(a,b,c,d,e,f)=>edge.push(a,b,c,d,e,f);
+ for(let i=0;i<=S;i+=2){for(const x of[0,S]){L(x,0,i,x,S,i);L(x,i,0,x,i,S)}for(const z of[0,S]){L(i,0,z,i,S,z);L(0,i,z,S,i,z)}}
+ for(const a of[0,S])for(const b of[0,S]){E(a,0,b,a,S,b);E(0,a,b,S,a,b);E(a,b,0,a,b,S)}
+ const mk=(pts,col,op)=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const m=new THREE.LineSegments(ge,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,fog:false}));m.frustumCulled=false;m.renderOrder=3;return m};
+ g.add(mk(grid,0x4aa8ff,.5),mk(edge,0xffd84a,1));g.visible=false;scene.add(g);return g})();
+function cbUpdate(){const on=$('shb').checked&&scr=='game';if(CB.visible!==on)CB.visible=on;if(on)CB.position.set(Math.floor(pos[0]/32)*32,Math.floor(pos[1]/32)*32,Math.floor(pos[2]/32)*32)}
 loadExtTextures();
 (()=>{const ids=[...document.querySelectorAll('#menu input[id],#skn input[id]')].filter(i=>(i.type=='range'||i.type=='checkbox')&&!['tch','aj','ms'].includes(i.id));
  let st={};try{st=JSON.parse(localStorage.getItem('cc_set')||'{}')}catch(e){}
+ if(st.cs!==32){if('rh' in st)st.rh=Math.max(1,Math.ceil(st.rh/2));if('rv' in st)st.rv=Math.max(1,Math.ceil(st.rv/2))}
  for(const i of ids)if(i.id in st){if(i.type=='checkbox')i.checked=!!st[i.id];else i.value=st[i.id];i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'))}
- const save=()=>{const o={};for(const i of ids)o[i.id]=i.type=='checkbox'?i.checked:i.value;try{localStorage.setItem('cc_set',JSON.stringify(o))}catch(e){}};
+ const save=()=>{const o={cs:32};for(const i of ids)o[i.id]=i.type=='checkbox'?i.checked:i.value;try{localStorage.setItem('cc_set',JSON.stringify(o))}catch(e){}};
  $('menu').addEventListener('input',save);$('menu').addEventListener('change',save);$('skn').addEventListener('change',save)})();
 try{if(localStorage.getItem('cc_nonum'))document.body.classList.add('nonum')}catch(e){}
 /* ---------- customizable data: items.json / blocks.json / recipes.json ----------
