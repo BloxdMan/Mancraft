@@ -3,7 +3,7 @@
 // - Chat (1.5s cooldown), per-account saves (position, inventory, skin)
 // - Per-lobby world seed; on join only NEARBY world edits are sent, the rest is sent per chunk column on request ("need")
 // - /lobbies?mode=open|peace lists lobbies with players (used by the Play button)
-const MAX=20,NEAR=8,SAFE_CH=1,RESET_MS=7*864e5,NAME=/^[A-Za-z_]{1,12}$/,JWK='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const MAX=20,NEAR=8,SAFE_CH=1,RESET_MS=5*864e5,NAME=/^[A-Za-z_]{1,12}$/,JWK='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const REACH=12,MAXV=80,MAXVY=100; // anti-cheat limits: block reach (blocks), max horizontal / vertical speed (blocks per second)
 const LIM={p:[40,60],b:[25,50],need:[5,10],inv:[4,8],ch:[4,8],sk:[.5,3],tpr:[1,2],tpa:[2,4]}; // per message type: [refill per second, burst]
 function bucket(c,k,rate,burst){const n=Date.now(),b=c.bk||(c.bk={}),s=b[k]||(b[k]={t:n,v:burst});s.v=Math.min(burst,s.v+(n-s.t)*rate/1000);s.t=n;if(s.v<1)return false;s.v--;return true}
@@ -64,7 +64,7 @@ export class Lobby{
       this.claims=new Map(Object.entries((await st.storage.get('claims'))||{}))});
     setInterval(()=>this.flush(),10000);setInterval(()=>this.report(),60000)}
   safe(x,z){return!!this.spawn&&Math.abs((x>>5)-(this.spawn[0]>>5))<=SAFE_CH&&Math.abs((z>>5)-(this.spawn[1]>>5))<=SAFE_CH}
-  // Every 7 days all player edits inside the reset area (32-block chunks -13..12, same as the client) are removed
+  // Every 5 days all player edits inside the reset area (32-block chunks -13..12, same as the client) are removed
   async maybeReset(){const now=Date.now();if(now-this.lastReset<RESET_MS)return;this.lastReset=now;await this.st.storage.put('lastReset',now);
     for(let cx=-13;cx<=12;cx++)for(let cz=-13;cz<=12;cz++){const k=cx+','+cz,s=this.col.get(k);if(!s)continue;for(const e of s)delete this.edits[e];this.col.delete(k)}
     for(const k of Object.keys(this.chests)){const p=k.split(',');if(!p.length||p.length<3)continue;const cx=Number(p[0])>>5,cz=Number(p[2])>>5;if(cx>=-13&&cx<=12&&cz>=-13&&cz<=12)delete this.chests[k]}

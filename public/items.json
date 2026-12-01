@@ -5,7 +5,8 @@
     "breakSpeed is a multiplier on mining speed, 1 = bare hand. normal = blocks with no special tool, plant / wood / stone / dirt / leaf = blocks of that type (see blocks.json).",
     "Example: a Stone Pickaxe with stone: 4 mines a stone-type block 4x faster than a hand.",
     "maxStack is 1 for every item. places.blockId = the block placed when you use the item (doors, buckets).",
-    "Hovering an item shows a tooltip window built from settings.tooltip."
+    "Hovering an item shows a tooltip window built from settings.tooltip.",
+    "type 'food' items can be eaten with right click (Survival): hunger and health values are set in index.html (FOOD table)."
   ],
   "settings": {
     "maxStackDefault": 1,
@@ -84,7 +85,7 @@
         "normal": 1,
         "plant": 1,
         "wood": 1,
-        "stone": 2.5,
+        "stone": 3.25,
         "dirt": 1,
         "leaf": 1
       },
@@ -101,7 +102,7 @@
       "breakSpeed": {
         "normal": 1,
         "plant": 1,
-        "wood": 2.5,
+        "wood": 2.25,
         "stone": 1,
         "dirt": 1,
         "leaf": 1
@@ -121,7 +122,7 @@
         "plant": 1,
         "wood": 1,
         "stone": 1,
-        "dirt": 2.5,
+        "dirt": 2.25,
         "leaf": 1
       },
       "texture": "wood_shovel"
@@ -138,7 +139,7 @@
         "normal": 1,
         "plant": 1,
         "wood": 1,
-        "stone": 4,
+        "stone": 4.25,
         "dirt": 1,
         "leaf": 1
       },
@@ -155,7 +156,7 @@
       "breakSpeed": {
         "normal": 1,
         "plant": 1,
-        "wood": 4,
+        "wood": 3,
         "stone": 1,
         "dirt": 1,
         "leaf": 1
@@ -175,7 +176,7 @@
         "plant": 1,
         "wood": 1,
         "stone": 1,
-        "dirt": 4,
+        "dirt": 3,
         "leaf": 1
       },
       "texture": "stone_shovel"
@@ -228,7 +229,7 @@
         "normal": 1,
         "plant": 1,
         "wood": 1,
-        "stone": 6,
+        "stone": 5.75,
         "dirt": 1,
         "leaf": 1
       },
@@ -247,7 +248,7 @@
         "plant": 1,
         "wood": 1,
         "stone": 1,
-        "dirt": 6,
+        "dirt": 4.5,
         "leaf": 1
       },
       "texture": "iron_shovel"
@@ -263,7 +264,7 @@
       "breakSpeed": {
         "normal": 1,
         "plant": 1,
-        "wood": 6,
+        "wood": 4.5,
         "stone": 1,
         "dirt": 1,
         "leaf": 1
@@ -360,7 +361,7 @@
         "normal": 1,
         "plant": 1,
         "wood": 1,
-        "stone": 7,
+        "stone": 6,
         "dirt": 1,
         "leaf": 1
       },
@@ -377,7 +378,7 @@
       "breakSpeed": {
         "normal": 1,
         "plant": 1,
-        "wood": 7,
+        "wood": 6,
         "stone": 1,
         "dirt": 1,
         "leaf": 1
@@ -397,7 +398,7 @@
         "plant": 1,
         "wood": 1,
         "stone": 1,
-        "dirt": 7,
+        "dirt": 6,
         "leaf": 1
       },
       "texture": "gold_shovel"
@@ -453,7 +454,7 @@
         "normal": 1,
         "plant": 1,
         "wood": 1,
-        "stone": 8,
+        "stone": 7.5,
         "dirt": 1,
         "leaf": 1
       },
@@ -470,7 +471,7 @@
       "breakSpeed": {
         "normal": 1,
         "plant": 1,
-        "wood": 8,
+        "wood": 7.5,
         "stone": 1,
         "dirt": 1,
         "leaf": 1
@@ -490,7 +491,7 @@
         "plant": 1,
         "wood": 1,
         "stone": 1,
-        "dirt": 8,
+        "dirt": 7.5,
         "leaf": 1
       },
       "texture": "diamond_shovel"
@@ -505,11 +506,11 @@
       "maxStack": 1,
       "breakSpeed": {
         "normal": 1,
-        "plant": 1,
+        "plant": 4,
         "wood": 1,
         "stone": 1,
         "dirt": 1,
-        "leaf": 5
+        "leaf": 4
       },
       "texture": "shears"
     },
@@ -554,6 +555,186 @@
       "places": {
         "blockId": 120
       }
+    },
+    {
+      "id": 163,
+      "key": "apple",
+      "name": "Apple",
+      "description": "A crunchy apple. Restores 26 hunger and 13 health.",
+      "type": "food",
+      "toolType": null,
+      "maxStack": 64,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1
+      },
+      "texture": "apple"
+    },
+    {
+      "id": 164,
+      "key": "raw_steak",
+      "name": "Raw Steak",
+      "description": "Raw beef. Restores 13 hunger and 6 health. Cook it in a furnace.",
+      "type": "food",
+      "toolType": null,
+      "maxStack": 64,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1
+      },
+      "texture": "raw_steak"
+    },
+    {
+      "id": 165,
+      "key": "cooked_steak",
+      "name": "Cooked Steak",
+      "description": "Juicy cooked beef. Restores 43 hunger and 27 health.",
+      "type": "food",
+      "toolType": null,
+      "maxStack": 64,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1
+      },
+      "texture": "cooked_steak"
+    },
+    {
+      "id": 166,
+      "key": "wood_sword",
+      "name": "Wood Sword",
+      "description": "A basic wooden sword. Deals 14 damage.",
+      "type": "tool",
+      "toolType": "sword",
+      "maxStack": 1,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1.2
+      },
+      "texture": "wood_sword"
+    },
+    {
+      "id": 167,
+      "key": "stone_sword",
+      "name": "Stone Sword",
+      "description": "A sturdy stone sword. Deals 18 damage.",
+      "type": "tool",
+      "toolType": "sword",
+      "maxStack": 1,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1.25
+      },
+      "texture": "stone_sword"
+    },
+    {
+      "id": 168,
+      "key": "iron_sword",
+      "name": "Iron Sword",
+      "description": "A strong iron sword. Deals 22 damage.",
+      "type": "tool",
+      "toolType": "sword",
+      "maxStack": 1,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1
+      },
+      "texture": "iron_sword"
+    },
+    {
+      "id": 169,
+      "key": "golden_sword",
+      "name": "Golden Sword",
+      "description": "A shiny golden sword. Deals 26 damage.",
+      "type": "tool",
+      "toolType": "sword",
+      "maxStack": 1,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1.3
+      },
+      "texture": "gold_sword"
+    },
+    {
+      "id": 170,
+      "key": "diamond_sword",
+      "name": "Diamond Sword",
+      "description": "The best sword there is. Deals 30 damage.",
+      "type": "tool",
+      "toolType": "sword",
+      "maxStack": 1,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1.35
+      },
+      "texture": "diamond_sword"
+    },
+    {
+      "id": 171,
+      "key": "bow",
+      "name": "Bow",
+      "description": "Hold right click to draw, release to shoot. A fully drawn shot deals 21 damage. Needs arrows.",
+      "type": "weapon",
+      "toolType": null,
+      "maxStack": 1,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1
+      },
+      "texture": "bow"
+    },
+    {
+      "id": 172,
+      "key": "arrow",
+      "name": "Arrow",
+      "description": "Ammunition for the bow.",
+      "type": "material",
+      "toolType": null,
+      "maxStack": 999,
+      "breakSpeed": {
+        "normal": 1,
+        "plant": 1,
+        "wood": 1,
+        "stone": 1,
+        "dirt": 1,
+        "leaf": 1
+      },
+      "texture": "arrow"
     }
   ]
 }

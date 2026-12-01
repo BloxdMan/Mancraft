@@ -827,6 +827,169 @@
         "name": "Claimstone",
         "count": 1
       }
+    },
+    {
+      "key": "torch",
+      "station": "hand",
+      "ingredients": [
+        {
+          "id": 39,
+          "name": "Coal",
+          "count": 1
+        },
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": 162,
+        "name": "Torch",
+        "count": 4
+      }
+    },
+    {
+      "key": "wood_sword",
+      "station": "crafting_table",
+      "ingredients": [
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 2
+        }
+      ],
+      "result": {
+        "id": 166,
+        "name": "Wood Sword",
+        "count": 1
+      }
+    },
+    {
+      "key": "stone_sword",
+      "station": "crafting_table",
+      "ingredients": [
+        {
+          "group": "stone",
+          "name": "Stone (any)",
+          "count": 2
+        },
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": 167,
+        "name": "Stone Sword",
+        "count": 1
+      }
+    },
+    {
+      "key": "iron_sword",
+      "station": "crafting_table",
+      "ingredients": [
+        {
+          "id": 40,
+          "name": "Iron",
+          "count": 2
+        },
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": 168,
+        "name": "Iron Sword",
+        "count": 1
+      }
+    },
+    {
+      "key": "golden_sword",
+      "station": "crafting_table",
+      "ingredients": [
+        {
+          "id": 56,
+          "name": "Gold",
+          "count": 2
+        },
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": 169,
+        "name": "Golden Sword",
+        "count": 1
+      }
+    },
+    {
+      "key": "diamond_sword",
+      "station": "crafting_table",
+      "ingredients": [
+        {
+          "id": 100,
+          "name": "Diamond",
+          "count": 2
+        },
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": 170,
+        "name": "Diamond Sword",
+        "count": 1
+      }
+    },
+    {
+      "key": "bow",
+      "station": "crafting_table",
+      "ingredients": [
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 3
+        },
+        {
+          "id": 69,
+          "name": "Cotton",
+          "count": 3
+        }
+      ],
+      "result": {
+        "id": 171,
+        "name": "Bow",
+        "count": 1
+      }
+    },
+    {
+      "key": "arrow",
+      "station": "crafting_table",
+      "ingredients": [
+        {
+          "id": 40,
+          "name": "Iron",
+          "count": 1
+        },
+        {
+          "group": "planks",
+          "name": "Planks (any)",
+          "count": 1
+        }
+      ],
+      "result": {
+        "id": 172,
+        "name": "Arrow",
+        "count": 4
+      }
     }
   ],
   "smelting": {
@@ -885,6 +1048,20 @@
         "result": {
           "id": 56,
           "name": "Gold",
+          "count": 1
+        }
+      },
+      {
+        "key": "cook_steak",
+        "station": "furnace",
+        "input": {
+          "id": 164,
+          "name": "Raw Steak",
+          "count": 1
+        },
+        "result": {
+          "id": 165,
+          "name": "Cooked Steak",
           "count": 1
         }
       }

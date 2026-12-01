@@ -22,7 +22,7 @@
     },
     "plant": {
       "breakSpeedKey": "plant",
-      "bestTool": null
+      "bestTool": "shears"
     },
     "dirt": {
       "breakSpeedKey": "dirt",
@@ -38,7 +38,7 @@
     },
     "glass": {
       "breakSpeedKey": "normal",
-      "bestTool": null
+      "bestTool": "axe"
     },
     "liquid": {
       "breakSpeedKey": "normal",
@@ -54,7 +54,7 @@
       "type": "grass",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 2,
       "unbreakable": false,
       "drops": {
         "id": 1,
@@ -75,7 +75,7 @@
       "type": "dirt",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 2,
       "unbreakable": false,
       "drops": {
         "id": 2,
@@ -96,7 +96,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 8,
       "unbreakable": false,
       "drops": {
         "id": 45,
@@ -110,27 +110,6 @@
       "hidden": false
     },
     {
-      "id": 4,
-      "key": "stone",
-      "name": "Stone",
-      "description": "A stone variant used by world generation. Behaves like Stone.",
-      "type": "stone",
-      "shape": "cube",
-      "maxStack": 999,
-      "hardness": 1,
-      "unbreakable": false,
-      "drops": {
-        "id": 45,
-        "count": 1
-      },
-      "textures": {
-        "top": "stone",
-        "side": "stone",
-        "bottom": "stone"
-      },
-      "hidden": true
-    },
-    {
       "id": 5,
       "key": "bedrock",
       "name": "Bedrock",
@@ -138,7 +117,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 8,
       "unbreakable": true,
       "drops": null,
       "textures": {
@@ -156,7 +135,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 5,
       "unbreakable": false,
       "drops": {
         "id": 6,
@@ -177,7 +156,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 3,
       "unbreakable": false,
       "drops": {
         "id": 7,
@@ -283,7 +262,7 @@
       "type": "dirt",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 2,
       "unbreakable": false,
       "drops": {
         "id": 12,
@@ -304,7 +283,7 @@
       "type": "dirt",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 2,
       "unbreakable": false,
       "drops": {
         "id": 13,
@@ -343,7 +322,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 5,
       "unbreakable": false,
       "drops": {
         "id": 17,
@@ -364,7 +343,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 3,
       "unbreakable": false,
       "drops": {
         "id": 18,
@@ -427,7 +406,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 3,
       "unbreakable": false,
       "drops": {
         "id": 29,
@@ -448,7 +427,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 8,
       "unbreakable": false,
       "drops": {
         "id": 30,
@@ -469,7 +448,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 10,
       "unbreakable": false,
       "drops": {
         "id": 39,
@@ -490,7 +469,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 10,
       "unbreakable": false,
       "drops": {
         "id": 38,
@@ -511,7 +490,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 8,
       "unbreakable": false,
       "drops": {
         "id": 30,
@@ -532,7 +511,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 6,
       "unbreakable": false,
       "drops": {
         "id": 45,
@@ -574,7 +553,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 3,
       "unbreakable": false,
       "drops": {
         "id": 47,
@@ -595,7 +574,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 4,
       "unbreakable": false,
       "drops": {
         "id": 50,
@@ -616,7 +595,7 @@
       "type": "wood",
       "shape": "ladder",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 2,
       "unbreakable": false,
       "drops": {
         "id": 51,
@@ -637,7 +616,7 @@
       "type": "wood",
       "shape": "trapdoor",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 2,
       "unbreakable": false,
       "drops": {
         "id": 52,
@@ -658,7 +637,7 @@
       "type": "wood",
       "shape": "trapdoor",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 2,
       "unbreakable": false,
       "drops": {
         "id": 52,
@@ -700,7 +679,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 10,
       "unbreakable": false,
       "drops": {
         "id": 55,
@@ -721,7 +700,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 8,
       "unbreakable": false,
       "drops": {
         "id": 57,
@@ -742,7 +721,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 8,
       "unbreakable": false,
       "drops": {
         "id": 58,
@@ -763,7 +742,7 @@
       "type": "stone",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 6,
       "unbreakable": false,
       "drops": {
         "id": 59,
@@ -784,7 +763,7 @@
       "type": "plant",
       "shape": "plant",
       "maxStack": 999,
-      "hardness": 0.5,
+      "hardness": 1,
       "unbreakable": false,
       "drops": {
         "id": 69,
@@ -1098,7 +1077,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 3,
       "unbreakable": false,
       "drops": {
         "id": 90,
@@ -1119,7 +1098,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 5,
       "unbreakable": false,
       "drops": {
         "id": 91,
@@ -1140,7 +1119,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 3,
       "unbreakable": false,
       "drops": {
         "id": 92,
@@ -1224,7 +1203,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 5,
       "unbreakable": false,
       "drops": {
         "id": 96,
@@ -1245,7 +1224,7 @@
       "type": "wood",
       "shape": "cube",
       "maxStack": 999,
-      "hardness": 1,
+      "hardness": 3,
       "unbreakable": false,
       "drops": {
         "id": 97,
@@ -1570,6 +1549,27 @@
         "top": "obsidian",
         "side": "obsidian",
         "bottom": "obsidian"
+      },
+      "hidden": false
+    },
+    {
+      "id": 162,
+      "key": "torch",
+      "name": "Torch",
+      "description": "Lights up the area around it. Place it on solid ground.",
+      "type": "plant",
+      "shape": "plant",
+      "maxStack": 999,
+      "hardness": 0,
+      "unbreakable": false,
+      "drops": {
+        "id": 162,
+        "count": 1
+      },
+      "textures": {
+        "top": "torch",
+        "side": "torch",
+        "bottom": "torch"
       },
       "hidden": false
     }

@@ -15,7 +15,7 @@
     {"name": "Khaki Cargo", "link": "khaki_cargo", "type": "pants", "positionX": 2, "positionY": 3},
     {"name": "Grey Joggers", "link": "grey_joggers", "type": "pants", "positionX": 3, "positionY": 3},
     {"name": "Denim Shorts", "link": "denim_shorts", "type": "pants", "positionX": 4, "positionY": 3},
-    {"name": "Red Shorts", "link": "red_shorts", "type": "pants", "positionX": 5, "positionY": 3},
+    {"name": "Black Shorts", "link": "black_shorts", "type": "pants", "positionX": 5, "positionY": 3},
     {"name": "Overalls", "link": "overalls", "type": "pants", "positionX": 6, "positionY": 3},
     {"name": "Camo Pants", "link": "camo_pants", "type": "pants", "positionX": 7, "positionY": 3},
     {"name": "Black Trousers", "link": "black_trousers", "type": "pants", "positionX": 8, "positionY": 3}
