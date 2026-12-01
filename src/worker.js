@@ -25,7 +25,7 @@ async function verify(tok,env){try{
   return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,u8(sg),new TextEncoder().encode(h+'.'+p))?pl.sub:null}catch(e){return null}}
 const okSkin=s=>s&&((Number.isInteger(s.p)&&s.p>=0&&s.p<100)||(typeof s.u=='string'&&s.u.startsWith('data:image/png;base64,')&&s.u.length<60000))?(s.u?{u:s.u}:{p:s.p}):null;
 const okInv=a=>Array.isArray(a)&&a.length==46?a.map(v=>Array.isArray(v)&&Number.isInteger(v[0])&&v[0]>0&&v[0]<1000&&Number.isInteger(v[1])&&v[1]>0?[v[0],Math.min(v[1],999)]:0):null;
-const pub=o=>({id:o.id,name:o.name,skin:o.skin,x:o.x,y:o.y,z:o.z,yaw:o.yaw,pitch:o.pitch,h:o.h,c:o.c,rank:o.rank||'',cape:o.cape||''});
+const pub=o=>({id:o.id,name:o.name,skin:o.skin,x:o.x,y:o.y,z:o.z,yaw:o.yaw,pitch:o.pitch,h:o.h,c:o.c,k:o.kills||0,rank:o.rank||'',cape:o.cape||''});
 const okChest=a=>Array.isArray(a)&&a.length==36?a.map(v=>v&&Number.isInteger(v.id)&&v.id>0&&v.id<1000&&Number.isInteger(v.n)&&v.n>0?{id:v.id,n:Math.min(v.n,999)}:null):null;
 const colKey=k=>{const p=k.split(',');return(Number(p[0])>>5)+','+(Number(p[2])>>5)};
 
@@ -84,7 +84,7 @@ export class Lobby{
   all(o,except){for(const c of this.S.values())if(c!==except&&c.live)this.send(c,o)}
   async fetch(req){await this.ready;const u=new URL(req.url);this.info={name:(u.searchParams.get('lobby')||'').slice(0,32),mode:u.searchParams.get('mode')=='peace'?'peace':'open'};
     const[a,b]=Object.values(new WebSocketPair());b.accept();
-    const c={ws:b,id:this.n++,me:false,live:false,last:0,x:0,y:0,z:0,yaw:0,pitch:0,h:0,c:0};
+    const c={ws:b,id:this.n++,me:false,live:false,last:0,x:0,y:0,z:0,yaw:0,pitch:0,h:0,c:0,kills:0};
     b.addEventListener('message',e=>this.msg(c,e.data));
     b.addEventListener('close',()=>this.drop(c));b.addEventListener('error',()=>this.drop(c));
     return new Response(null,{status:101,webSocket:a})}
@@ -121,7 +121,8 @@ export class Lobby{
         if(Math.hypot(m.x-c.x,m.z-c.z)>MAXV*dt+6||Math.abs(m.y-c.y)>MAXVY*dt+6){ // too fast: one free jump (teleport) per 2.5s, more count as strikes
           if(n-(c.tpAt||0)>2500)c.tpAt=n;else{c.strikes=(n-(c.sT||0)>30000?0:c.strikes||0)+1;c.sT=n;if(c.strikes>=6){c.ws.close(4010,'speed');return}}}}
        c.pk=true;c.pt=n}
-      Object.assign(c,{x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,h:m.h|0,c:m.c?1:0});this.all({t:'p',id:c.id,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,h:m.h|0,c:m.c?1:0,sw:m.sw?1:0},c);break;
+      if(Number.isInteger(m.k))c.kills=Math.max(0,Math.min(1000000,m.k));
+      Object.assign(c,{x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,h:m.h|0,c:m.c?1:0});this.all({t:'p',id:c.id,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,h:m.h|0,c:m.c?1:0,sw:m.sw?1:0,k:c.kills},c);break;
     case'b':if(!Number.isInteger(m.x)||!Number.isInteger(m.z)||!Number.isInteger(m.y)||!num(m.y,0,191)||!num(m.x,-1e6,1e6)||!num(m.z,-1e6,1e6)||!Number.isInteger(m.b)||!num(m.b,0,255))return;
       if(!c.pk||(m.x+.5-c.x)**2+(m.y+.5-c.y-1.6)**2+(m.z+.5-c.z)**2>REACH*REACH){this.deny(c,'That block is too far away.');return}
       if(this.safe(m.x,m.z))return;
