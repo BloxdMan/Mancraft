@@ -322,6 +322,7 @@ export class Lobby{
   async drop(c){if(this.P.delete(c.id))return;if(!this.S.delete(c.id))return;if(c.live){await this.saveP(c);this.all({t:'leave',id:c.id});this.all({t:'sys',m:c.name+' left the game'});this.report()}}
   async hi(c,m){
     if(c.busy)return;c.busy=true;
+    if(m.v!==2)return c.ws.close(4013,'update'); // old page: needs the new index.html
     if(!NAME.test(m.name||''))return c.ws.close(4003,'name');
     c.uid=m.tok?await verify(m.tok,this.env):null;if(!c.uid)return c.ws.close(4005,'signin');
     await this.maybeReset();
@@ -335,7 +336,7 @@ export class Lobby{
     else{c.inv=Array(46).fill(0);c.ar=zeroAr()}
     c.L={held:tot(c.inv,c.ar),off:{},oweP:{},oweC:{},spend:{},spendT:{},bad:0,bt:0};c.arKey=this.arIds(c).join();
     const ncx=Math.floor((me&&Number.isFinite(me.x)?me.x:0)/32),ncz=Math.floor((me&&Number.isFinite(me.z)?me.z:0)/32);
-    this.send(c,{t:'init',id:c.id,seed:this.seed,spawn:this.spawn,claims:[...this.claims.entries()].map(([k,v])=>({c:k,...v})),near:{cx:ncx,cz:ncz,r:NEAR},players:[...this.S.values()].filter(o=>o.live).map(o=>this.pub(o)),chests:this.chests,me:me&&{x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:me.pitch,inv:c.inv,ar:c.ar,skin:me.skin}});
+    this.send(c,{t:'init',v:2,id:c.id,seed:this.seed,spawn:this.spawn,claims:[...this.claims.entries()].map(([k,v])=>({c:k,...v})),near:{cx:ncx,cz:ncz,r:NEAR},players:[...this.S.values()].filter(o=>o.live).map(o=>this.pub(o)),chests:this.chests,me:me&&{x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:me.pitch,inv:c.inv,ar:c.ar,skin:me.skin}});
     const cols=[];for(let a=-NEAR;a<=NEAR;a++)for(let b=-NEAR;b<=NEAR;b++)cols.push([ncx+a,ncz+b]);
     this.sendEdits(c,this.entriesFor(cols));
     this.send(c,{t:'ready'})}

@@ -1625,14 +1625,14 @@ function mineTick(dt){const h=held==0&&locked&&!mobAim()&&!plAim()?pray(false):n
  {const pm=h&&protMsg(h.x,h.z);if(pm){safeMsg(pm);mine=null;mp=0;msw=0;crackM.visible=false;return}}
  if(!h){mine=null;mp=0;msw=0;crackM.visible=false;return}
  const b=getB(h.x,h.y,h.z);
- if(!mine||mine[0]!=h.x||mine[1]!=h.y||mine[2]!=h.z){mine=[h.x,h.y,h.z];mp=0;if(b!=mineTy)mst=0;mineTy=b;if(MP.ws&&MP.ready)mpSend({t:'bs',x:h.x,y:h.y,z:h.z})} // the mining sound only restarts for a different block type
+ if(!mine||mine[0]!=h.x||mine[1]!=h.y||mine[2]!=h.z){mine=[h.x,h.y,h.z];mp=0;if(b!=mineTy)mst=0;mineTy=b;if(MP.ws&&MP.ready&&MP.srv)mpSend({t:'bs',x:h.x,y:h.y,z:h.z})} // the mining sound only restarts for a different block type
  if(b==88||(b==5&&mode!='open')){crackM.visible=false;return}
  mp+=dt/Math.max(mode=='open'?.03:.06,blockHardness(b)*.5/toolMul(b)); msw-=dt;if(msw<=0){swing=1;msw=.38}mst-=dt;if(mst<=0){blkSnd('mine',b,h.x,h.y,h.z);mst=.28}
- if(mp>=1){if(MP.ws&&MP.ready){if(!mine.pend||performance.now()-mine.pend>2500)mpBreakReq(h.x,h.y,h.z);mp=1;return}breakBlock(h.x,h.y,h.z);mine=null;mp=0;crackM.visible=false;return}
+ if(mp>=1){if(MP.ws&&MP.ready&&MP.srv){if(!mine.pend||performance.now()-mine.pend>2500)mpBreakReq(h.x,h.y,h.z);mp=1;return}breakBlock(h.x,h.y,h.z);mine=null;mp=0;crackM.visible=false;return}
  crackM.position.set(h.x+.5,h.y+.5,h.z+.5);crackM.material.map=CT[Math.min(9,mp*10|0)];crackM.visible=mp>.03}
 function act(btn){if(aimBehind())return;if(!(btn==2&&FOODNOW()))swing=1;
  {const g=pray(true);if(g){const px=g.x+g.n[0],pz=g.z+g.n[2];let cm=null;if(btn==2&&!(!crouching&&isInter(getB(g.x,g.y,g.z))))cm=claimPlaceMsg(btn,px,pz);if(cm){claimMsg(cm);return}const pm=protMsg(g.x,g.z)||protMsg(px,pz);if(pm){safeMsg(pm);return}}}
- if(btn==0){const h=pray(false);if(!h)return;const b=getB(h.x,h.y,h.z);if(b==5&&mode!='open')return;if(MP.ws&&MP.ready){mpBreakReq(h.x,h.y,h.z);return}breakFx(b,h.x,h.y,h.z);setB(h.x,h.y,h.z,0);const u=getB(h.x,h.y+1,h.z);if(u&&BL[u].k=='plant')setB(h.x,h.y+1,h.z,0);return}
+ if(btn==0){const h=pray(false);if(!h)return;const b=getB(h.x,h.y,h.z);if(b==5&&mode!='open')return;if(MP.ws&&MP.ready&&MP.srv){mpBreakReq(h.x,h.y,h.z);return}breakFx(b,h.x,h.y,h.z);setB(h.x,h.y,h.z,0);const u=getB(h.x,h.y+1,h.z);if(u&&BL[u].k=='plant')setB(h.x,h.y+1,h.z,0);return}
  if(btn!=2)return;if(!crouching){const tb=pray(false),tk=tb&&getB(tb.x,tb.y,tb.z);if(tk==29){openInv(3);return}if(tk==30||tk==44){openInv(2,tb.x+','+tb.y+','+tb.z);return}if(tk==47){openInv(2,null,tb.x+','+tb.y+','+tb.z);return}if(TOPEN[tk]||TCL[tk]){setB(tb.x,tb.y,tb.z,TOPEN[tk]||TCL[tk]);return}if(DBASE(tk)>=0){toggleDoor(tb.x,tb.y,tb.z);return}}const s=inv[slot];if(!s)return;const id=s.id;
  if(ARMOR[id]){equipFrom(inv,slot);return} // right-click armor to wear it
  if(id==15){const h=pray(true);if(h&&(getB(h.x,h.y,h.z)==14||getB(h.x,h.y,h.z)==88)){const lv2=getB(h.x,h.y,h.z)==88;setB(h.x,h.y,h.z,0);sndFx(lv2?'lava_hiss':'water_splash',.7);if(mode!='open'){inv[slot]={id:lv2?89:16,n:1};renderHB()}}return}
@@ -2101,12 +2101,13 @@ function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad ser
  MP.ws=ws;MP.ready=false;mpStatus('Connecting...');
  ws.onopen=async()=>{MP.tries=0;MP.lastInv='';let tok='';try{if(signed())tok=await MCAuth.token()}catch(e){}
   try{if(signed()&&MCAuth.profile){const pr=await MCAuth.profile();PROFILE={capes:pr.capes||[],rank:pr.rank||''};capeApply()}}catch(e){}
-  if(MP.ws!==ws)return;ws.send(JSON.stringify({t:'hi',name:MP.name=cleanName($('lobname').value)||'Player',skin:mpSkinMsg(),cape:myCape,tok}))};
+  if(MP.ws!==ws)return;ws.send(JSON.stringify({t:'hi',v:2,name:MP.name=cleanName($('lobname').value)||'Player',skin:mpSkinMsg(),cape:myCape,tok}))};
  ws.onmessage=e=>{if(MP.ws===ws)mpMsg(e.data)};
  ws.onclose=ev=>{if(MP.ws!==ws)return;MP.ws=null;MP.ready=false;mpClear();
   if(ev.code==4001){MP.url='';mpStatus('Lobby is full');return}
   if(ev.code==4010){MP.url='';mpStatus('Disconnected: suspicious movement');return}
   if(ev.code==4005){MP.url='';mpStatus('Sign in with Google to play multiplayer');return}
+  if(ev.code==4013){MP.url='';mpStatus('The game was updated. Reload this page (Ctrl+Shift+R) and join again.');return}
   if(ev.code==4002||ev.code==4003){MP.url='';mpStatus(ev.code==4002?'That name is already taken in this lobby. Go back and pick another.':'Invalid name.');return}
   if(MP.url&&MP.tries<8){MP.tries++;mpStatus('Disconnected, retrying...');MP.rt=setTimeout(mpOpen,Math.min(8000,500*2**MP.tries))}else{MP.url='';mpStatus('Could not reach the server');$('mps').textContent='Could not reach the server (solo mode)'}};
  ws.onerror=()=>{}}
@@ -2131,7 +2132,7 @@ function plAim(){if(!MP.ws||!surv())return null;const d=dirv(),ox=pos[0],oy=pos[
  return best}
 function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  switch(m.t){
- case'init':MP.id=m.id;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
+ case'init':MP.srv=m.v===2;if(!MP.srv)chatAdd('','The server is outdated: deploy the new worker.js.',1);MP.id=m.id;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
  case'c':chatAdd(m.name,m.m,0,rankOf(m));break;
  case'sys':chatAdd('',m.m,1);break;
  case'ready':MP.rdy=true;mpWantFn=mpWant;break;
