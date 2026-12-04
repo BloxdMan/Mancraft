@@ -1285,9 +1285,9 @@ function drawSkin(sel,cx){const c=cx||SKX,g=SKT.getContext('2d');c.clearRect(0,0
   c.drawImage(SKT,0,0)}}
 
 /* ---------- ranks (shown in chat as "[BT] Name: text" and on name tags). Add more here. ---------- */
-const RANKS={bt:{tag:'BT',col:'#ffaa00'},yt:{tag:'YouTuber',col:'#ff5555'}};
+const RANKS={bt:{tag:'BT',col:'#ffaa00'},yt:{tag:'YouTuber',col:'#ff5555'},mod:{tag:'Mod',col:'#55ff88'},admin:{tag:'Admin',col:'#ff5555'},owner:{tag:'Owner',col:'#ffd83f'}};
 let PROFILE={capes:[],rank:''},myCape='';
-function rankOf(m){if(m.rank&&RANKS[m.rank])return m.rank;if(m.name===MP.name&&RANKS[PROFILE.rank])return PROFILE.rank;for(const q of MP.players.values())if(q.name===m.name)return q.rank||'';return ''}
+function rankOf(m){return RANKS[m.rank]?m.rank:''}
 /* ---------- capes (single source of truth; order = textures/cape_atlas.png, one 64x32 Minecraft-layout cape per row, top to bottom) ---------- */
 const CAPES=[{id:'beta',n:'Beta Tester',a:'#e8731a',b:'#f59a3c',d:'#a8480c'},{id:'discord',n:'Discord Member',a:'#26292e',b:'#5a606b',d:'#14161a'}];
 const CAPE_EMB={beta:['1110','1001','1110','1001','1001','1110'],discord:['011110','111111','101101','111111','011110','001000']};
@@ -2170,6 +2170,7 @@ function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad ser
   if(ev.code==4014){MP.url='';$('mm').click();showToast('Kicked: over 30 gameplay clicks in one second');return}
   if(ev.code==4005){MP.url='';mpStatus('Sign in with Google or email to play multiplayer');return}
   if(ev.code==4006){MP.url='';$('mm').click();showToast('Register your player name before joining online');return}
+  if(ev.code==4007){MP.url='';$('mm').click();showToast('You are banned from multiplayer');return}
   if(ev.code==4013){MP.url='';mpStatus('The game was updated. Reload this page (Ctrl+Shift+R) and join again.');return}
   if(ev.code==4002||ev.code==4003){MP.url='';mpStatus(ev.code==4002?'That name is already taken in this lobby. Go back and pick another.':'Invalid name.');return}
   if(MP.url&&MP.tries<8){MP.tries++;mpStatus('Disconnected, retrying...');MP.rt=setTimeout(mpOpen,Math.min(8000,500*2**MP.tries))}else{MP.url='';mpStatus('Could not reach the server');$('mps').textContent='Could not reach the server (solo mode)'}};
