@@ -40,6 +40,22 @@ async function createPlayer(env,{uid,username}){
     if(byName)return{error:'Username already taken',status:409};
     throw err;
   }}
+async function pushMod(env,q){
+  try{
+    const r=await env.REG.get(env.REG.idFromName('main')).fetch('https://registry/names');
+    if(!r.ok)throw new Error('Registry returned '+r.status);
+    const data=await r.json();if(!Array.isArray(data.names))throw new Error('Registry returned invalid lobby names');
+    let updated=0,failed=0;
+    await Promise.all(data.names.map(async name=>{
+      try{
+        const response=await env.LOBBY.get(env.LOBBY.idFromName(name)).fetch('https://lobby/mod?'+q.toString());
+        if(!response.ok)throw new Error('Lobby returned '+response.status);
+        const result=await response.json();if(Number.isFinite(result.updated))updated+=result.updated;
+      }catch(e){failed++;console.error('[mod] lobby push failed',name,e)}
+    }));
+    return{updated,failed};
+  }catch(e){console.error('[mod] push failed',e);return{updated:0,failed:1}}
+}
 const apiJson=(body,status)=>new Response(JSON.stringify(body),{status,headers:{...CORS,'Content-Type':'application/json','Cache-Control':'no-store'}});
 const okSkin=s=>s&&((Number.isInteger(s.p)&&s.p>=0&&s.p<100)||(typeof s.u=='string'&&s.u.startsWith('data:image/png;base64,')&&s.u.length<60000))?(s.u?{u:s.u}:{p:s.p}):null;
 const okInv=a=>Array.isArray(a)&&a.length==46?a.map(v=>Array.isArray(v)&&Number.isInteger(v[0])&&v[0]>0&&v[0]<1000&&Number.isInteger(v[1])&&v[1]>0?[v[0],Math.min(v[1],999)]:0):null;
@@ -48,7 +64,7 @@ const okChest=a=>Array.isArray(a)&&a.length==36?a.map(v=>v&&Number.isInteger(v.i
 const colKey=k=>{const p=k.split(',');return(Number(p[0])>>5)+','+(Number(p[2])>>5)};
 
 export default{async fetch(req,env){const u=new URL(req.url);
-  if(req.method=='OPTIONS'&&(u.pathname=='/lobbies'||u.pathname=='/ws'||u.pathname=='/api/player'||u.pathname.startsWith('/api/players')))return new Response(null,{headers:CORS});
+  if(req.method=='OPTIONS'&&(u.pathname=='/lobbies'||u.pathname=='/ws'||u.pathname=='/api/player'||u.pathname=='/api/modlog'||u.pathname.startsWith('/api/players')))return new Response(null,{headers:CORS});
   if(u.pathname=='/api/player'){
     if(req.method!='POST')return apiJson({error:'Method not allowed'},405);
     const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
@@ -61,9 +77,49 @@ export default{async fetch(req,env){const u=new URL(req.url);
   if(u.pathname=='/lobbies'){const mode=u.searchParams.get('mode')=='peace'?'peace':'open';
     const r=await env.REG.get(env.REG.idFromName('main')).fetch('https://registry/list?mode='+mode);
     return new Response(r.body,{headers:{...CORS,'content-type':'application/json'}})}
+  if(u.pathname=='/api/modlog'){
+    if(req.method!='GET')return apiJson({error:'Method not allowed'},405);
+    const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
+    if(!uid)return apiJson({error:'Sign in first'},401);
+    try{
+      const me=await env.DB.prepare('SELECT rank FROM players WHERE firebase_uid = ?').bind(uid).first();
+      if(!me||!STAFF.has(me.rank))return apiJson({error:'Not allowed'},403);
+      const requestedLimit=Number(u.searchParams.get('limit'))||50;
+      const limit=Math.min(Math.max(Math.floor(requestedLimit),1),200);
+      const player=u.searchParams.get('player');
+      const sql='SELECT m.*, p.username FROM moderation_log m LEFT JOIN players p ON p.firebase_uid = m.player_uid'+
+        (player?' WHERE p.username = ? COLLATE NOCASE':'')+' ORDER BY m.created_at DESC LIMIT ?';
+      const stmt=env.DB.prepare(sql);
+      const {results}=await (player?stmt.bind(player,limit):stmt.bind(limit)).all();
+      return apiJson({entries:results},200);
+    }catch(e){console.error('[moderation] log failed',e);return apiJson({error:'Could not read the log'},500)}
+  }
   if(u.pathname.startsWith('/api/players')){
     const seg=u.pathname.split('/').filter(Boolean),now=Date.now();
-    const COLS='firebase_uid, username, rank, is_banned, banned_until, is_muted, muted_until';
+    const COLS='firebase_uid, username, rank, is_banned, banned_until, is_muted, muted_until, created_at';
+    if(req.method=='GET'&&seg.length==2){
+      const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
+      if(!uid)return apiJson({error:'Sign in first'},401);
+      try{
+        const me=await env.DB.prepare('SELECT username, rank FROM players WHERE firebase_uid = ?').bind(uid).first();
+        if(!me||!STAFF.has(me.rank))return apiJson({error:'Not allowed'},403);
+        const q=(u.searchParams.get('q')||'').trim().replace(/[%_]/g,'');
+        const pageParam=u.searchParams.get('page');
+        if(!q&&pageParam===null)return apiJson({uid,username:me.username,rank:me.rank||'player'},200);
+        const per=Math.min(Math.max(Math.floor(Number(u.searchParams.get('per'))||25),1),100);
+        const page=Math.min(Math.max(Math.floor(Number(pageParam)||1),1),Math.floor(Number.MAX_SAFE_INTEGER/per));
+        const offset=(page-1)*per;
+        const where=q?' WHERE username LIKE ?':'',args=q?[q+'%']:[];
+        const [rows,total]=await env.DB.batch([
+          env.DB.prepare('SELECT '+COLS+' FROM players'+where+' ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(...args,per,offset),
+          env.DB.prepare('SELECT COUNT(*) AS n FROM players'+where).bind(...args)
+        ]);
+        const list=(rows.results||[]).map(p=>({...p,
+          banned:p.is_banned===1&&(p.banned_until===null||p.banned_until>now),
+          muted:p.is_muted===1&&(p.muted_until===null||p.muted_until>now)}));
+        return apiJson({players:list,page,per,total:(total.results&&total.results[0]&&total.results[0].n)||0},200);
+      }catch(e){console.error('[moderation] list failed',e);return apiJson({error:'Could not list players'},500)}
+    }
     if(req.method=='GET'&&seg.length==3){
       const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
       if(!uid)return apiJson({error:'Sign in first'},401);
@@ -124,7 +180,16 @@ export default{async fetch(req,env){const u=new URL(req.url);
           env.DB.prepare('INSERT INTO moderation_log (id, player_uid, action, reason, actor_uid, expires_at, old_rank, new_rank, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
             .bind(crypto.randomUUID(),t.firebase_uid,action,reason,uid,until,oldRank,newRank,now)
         ]);
-        return apiJson({ok:true,action,player:t.username},200);
+        let live={updated:0,failed:0};
+        if(action!='unban'){
+          const q=new URLSearchParams({uid:t.firebase_uid});
+          if(action=='ban')q.set('ban','1');
+          else if(action=='mute'){q.set('mute','1');if(until!==null)q.set('until',String(until))}
+          else if(action=='unmute')q.set('mute','0');
+          else if(action=='rank')q.set('rank',String(body.rank));
+          live=await pushMod(env,q);
+        }
+        return apiJson({ok:true,action,player:t.username,live},200);
       }catch(e){console.error('[moderation] action failed',e);return apiJson({error:'Moderation action failed'},500)}
     }
     return apiJson({error:'Not found'},404);
@@ -142,6 +207,7 @@ export class Registry{
   constructor(){this.m=new Map()}
   async fetch(req){const u=new URL(req.url),now=Date.now();
     if(u.pathname=='/report'){const j=await req.json(),k=j.mode+':'+j.name;if(j.count>0)this.m.set(k,{name:j.name,mode:j.mode,count:j.count,t:now});else this.m.delete(k);return new Response('ok')}
+    if(u.pathname=='/names'){const out=[];for(const[k,v]of this.m){if(now-v.t>150000){this.m.delete(k);continue}out.push(k)}return Response.json({names:out})}
     const mode=u.searchParams.get('mode'),L=[];
     for(const[k,v]of this.m){if(now-v.t>150000){this.m.delete(k);continue}if(v.mode==mode)L.push({name:v.name,count:v.count})}
     return Response.json({max:MAX,lobbies:L})}}
@@ -361,6 +427,19 @@ export class Lobby{
   async saveP(c){if(!c.uid||!c.live||!c.profileDirty)return;const version=c.profileVersion||0;
     await this.st.storage.put('u:'+c.uid,{x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,inv:c.inv,ar:c.ar,skin:c.skin});
     if((c.profileVersion||0)===version)c.profileDirty=false}
+  modRequest(u){
+    const uid=u.searchParams.get('uid'),ban=u.searchParams.get('ban'),mute=u.searchParams.get('mute'),muteUntil=u.searchParams.get('until'),rank=u.searchParams.get('rank');
+    if(!uid)return Response.json({error:'Missing player UID'},{status:400});
+    let updated=0;
+    for(const c of [...this.S.values(),...this.P.values()]){
+      if(c.uid!==uid)continue;
+      updated++;
+      if(ban=='1'){this.send(c,{t:'sys',m:'You were banned.'});try{c.ws.close(4007,'banned')}catch(e){console.warn('[mod] could not close banned player socket',e)}continue}
+      if(mute!=null){c.muted=mute=='1';c.mutedUntil=c.muted&&muteUntil!==null?Number(muteUntil):null}
+      if(rank!=null&&RANKS.includes(rank)&&rank!==c.rank){c.rank=rank;this.all({t:'sys',m:c.name+' is now '+rank})}
+    }
+    return Response.json({updated});
+  }
   send(c,o){try{c.ws.send(JSON.stringify(o))}catch(e){}}
   all(o,except){for(const c of this.S.values())if(c!==except&&c.live)this.send(c,o)}
   arIds(c){return(c.ar||zeroAr()).map(s=>s?s[0]:0)}
@@ -447,7 +526,8 @@ export class Lobby{
     for(let x=fx-2;x<=fx+2;x++)for(let z=fz-2;z<=fz+2;z++)for(let y=fy-1;y<=fy;y++)
       if(this.W.get(x,y,z)==1&&this.W.get(x,y+1,z)==0&&this.W.get(x,y+2,z)==0)return true;return false}
 
-  async fetch(req){await this.ready;const u=new URL(req.url);this.info={name:(u.searchParams.get('lobby')||'').slice(0,32),mode:u.searchParams.get('mode')=='peace'?'peace':'open'};
+  async fetch(req){await this.ready;const u=new URL(req.url);if(u.pathname=='/mod')return this.modRequest(u);
+    this.info={name:(u.searchParams.get('lobby')||'').slice(0,32),mode:u.searchParams.get('mode')=='peace'?'peace':'open'};
     this.D=await getData(this.env,u.origin);
     const[a,b]=Object.values(new WebSocketPair());b.accept();
     const c={ws:b,id:this.n++,me:false,live:false,last:0,x:0,y:0,z:0,yaw:0,pitch:0,h:0,c:0,kills:0,hp:100,dead:false,clicks:[]};
@@ -467,13 +547,13 @@ export class Lobby{
     if(!player||!NAME.test(player.username||''))return c.ws.close(4006,'register');
     {const now=Date.now();
       if(player.is_banned===1&&(player.banned_until===null||player.banned_until>now))return c.ws.close(4007,'banned');
-      c.muted=player.is_muted===1&&(player.muted_until===null||player.muted_until>now)}
+      c.muted=player.is_muted===1&&(player.muted_until===null||player.muted_until>now);c.mutedUntil=player.muted_until}
     c.name=player.username;
     await this.maybeReset();
     if(this.S.size+this.P.size>=MAX)return c.ws.close(4001,'full');
     for(const o of [...this.S.values(),...this.P.values()])if(o.name.toLowerCase()==c.name.toLowerCase())return c.ws.close(4002,'taken');
     c.skin=okSkin(m.skin)||{p:0};
-    {const pr=await loadProfile(c.uid,m.tok,this.env);c.rank=player.rank||pr.rank||'player';c.capes=pr.capes;c.cape=okCape(c,m.cape)}
+    {const pr=await loadProfile(c.uid,m.tok,this.env);c.rank=(player.rank&&player.rank!=='player')?player.rank:(pr.rank||'player');c.capes=pr.capes;c.cape=okCape(c,m.cape)}
     c.me=true;this.P.set(c.id,c);
     const s=await this.st.storage.get('u:'+c.uid);let me=null,validProfilePos=false;
     const start=this.spawnPosition();Object.assign(c,start);
@@ -517,7 +597,9 @@ export class Lobby{
     case'pick':this.onPickup(c,m);break;
     case'tpr':this.onTpr(c,m);break;
     case'tpa':this.onTpa(c,m);break;
-    case'c':{const t=String(m.m||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120),n=Date.now();if(!t||n-c.last<1500)return;c.last=n;if(c.muted){this.send(c,{t:'sys',m:'You are muted.'});break}this.all({t:'c',id:c.id,name:c.name,m:t,rank:c.rank||''});break}
+    case'c':{const t=String(m.m||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120),n=Date.now();if(!t||n-c.last<1500)return;c.last=n;
+      if(c.muted&&(c.mutedUntil===null||c.mutedUntil>n)){this.send(c,{t:'sys',m:'You are muted.'});break}
+      c.muted=false;c.mutedUntil=null;this.all({t:'c',id:c.id,name:c.name,m:t,rank:c.rank||''});break}
     }}
 
   onInv(c,m){const a=okInv(m.a);if(!a)return;const ar=m.ar===undefined?(c.ar||zeroAr()):okAr(m.ar);

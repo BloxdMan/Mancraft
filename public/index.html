@@ -255,7 +255,7 @@ body.touch{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .card input[type=text]{width:calc(100% - 24px);box-sizing:border-box;margin-top:0;margin-bottom:0}
 .p .card>button{width:calc(100% - 24px)}
 #stoast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:18;font:900 clamp(18px,4vw,30px) ui-monospace,Menlo,Consolas,monospace;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #00000055;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
-#stoast.show{opacity:1}body.uioff #stoast{display:none}
+#stoast.show{opacity:1}
 .hbb{display:flex;align-items:center;justify-content:center;font-size:calc(var(--hs,44px)*.5);line-height:1;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
 .hbb:active{background:rgba(255,255,255,.2)}
 body.touch #ch{display:none!important}
@@ -2158,6 +2158,18 @@ function mpRender(){const el=$('mps');if(!MP.url){el.textContent='';return}
  if(!MP.ws||MP.ws.readyState!=1||!MP.ready){el.textContent=MP.status;return}
  const n=[...MP.players.values()].map(q=>q.name);el.textContent='Lobby: '+MP.lobby+'  ('+(n.length+1)+' online)'+(n.length?'\n'+n.slice(0,10).join(', ')+(n.length>10?'...':''):'')}
 function mpJoin(url,lobby){mpLeave();claims.clear();pendClaim.clear();MP.rdy=false;MP.joined=false;mpWantFn=null;MP.have.clear();MP.want.length=0;MP.url=url;MP.lobby=lobby;MP.tries=0;$('chl').style.display='flex';mpOpen()}
+const CLOSE={
+ 4001:['Lobby is full',0],
+ 4002:['That name is already taken in this lobby. Go back and pick another.',0],
+ 4003:['Invalid name.',0],
+ 4005:['Sign in with Google or email to play multiplayer',0],
+ 4006:['Register your player name before joining online',0],
+ 4007:['You are banned from this lobby',1],
+ 4010:['Disconnected: suspicious movement',1],
+ 4012:['Kicked: the server could not verify your inventory',1],
+ 4013:['The game was updated. Reload this page (Ctrl+Shift+R) and join again.',0],
+ 4014:['Kicked: over 30 gameplay clicks in one second',1],
+ 1011:['Server error, try again in a moment',0]};
 function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad server address');MP.url='';return}
  MP.ws=ws;MP.ready=false;mpStatus('Connecting...');
  ws.onopen=async()=>{MP.tries=0;MP.lastInv='';let tok='';try{if(signed())tok=await MCAuth.token()}catch(e){}
@@ -2165,14 +2177,8 @@ function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad ser
   if(MP.ws!==ws)return;ws.send(JSON.stringify({t:'hi',v:5,name:MP.name=cleanName($('lobname').value)||'Player',skin:mpSkinMsg(),cape:myCape,tok}))};
  ws.onmessage=e=>{if(MP.ws===ws)mpMsg(e.data)};
  ws.onclose=ev=>{if(MP.ws!==ws)return;MP.ws=null;MP.ready=false;mpClear();
-  if(ev.code==4001){MP.url='';mpStatus('Lobby is full');return}
-  if(ev.code==4010){MP.url='';mpStatus('Disconnected: suspicious movement');return}
-  if(ev.code==4014){MP.url='';$('mm').click();showToast('Kicked: over 30 gameplay clicks in one second');return}
-  if(ev.code==4005){MP.url='';mpStatus('Sign in with Google or email to play multiplayer');return}
-  if(ev.code==4006){MP.url='';$('mm').click();showToast('Register your player name before joining online');return}
-  if(ev.code==4007){MP.url='';$('mm').click();showToast('You are banned from multiplayer');return}
-  if(ev.code==4013){MP.url='';mpStatus('The game was updated. Reload this page (Ctrl+Shift+R) and join again.');return}
-  if(ev.code==4002||ev.code==4003){MP.url='';mpStatus(ev.code==4002?'That name is already taken in this lobby. Go back and pick another.':'Invalid name.');return}
+   const e=CLOSE[ev.code];
+   if(e){MP.url='';mpStatus(e[0]);if(e[1])$('mm').click();showToast(e[0]);return}
   if(MP.url&&MP.tries<8){MP.tries++;mpStatus('Disconnected, retrying...');MP.rt=setTimeout(mpOpen,Math.min(8000,500*2**MP.tries))}else{MP.url='';mpStatus('Could not reach the server');$('mps').textContent='Could not reach the server (solo mode)'}};
  ws.onerror=()=>{}}
 function mpLeave(){mpWantFn=null;TPR.cur=null;MP.tp=0;$('tpt').style.display='none';if(bOpen)bClose(false);if(chatOpen)chatClose(false);$('chl').innerHTML='';$('chl').style.display='none';clearTimeout(MP.rt);MP.url='';const w=MP.ws;MP.ws=null;MP.ready=false;MP.joined=false;if(w)try{w.close()}catch(e){}mpClear();clearMobs();for(const e of [...ents])if(e.eid)mpDropRemove(e.eid);$('mps').textContent=''}
