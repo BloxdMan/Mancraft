@@ -48,6 +48,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #gear{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 14px);width:46px;height:46px;border:4px solid #5b6572;background:var(--panel);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #gear:hover{border-color:var(--ac)}
 #lob{z-index:5}
+#emailAuth{z-index:20}
+#emailAuth input[type=email],#emailAuth input[type=password]{width:100%;box-sizing:border-box;padding:9px;margin:6px 0;background:#0b0e12;border:1.5px solid #000;color:#fff;font:inherit}
+#emailAuth input:focus{outline:3px solid var(--ac)}
 .invrow{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;justify-content: center;}
 #craftw{display:flex;flex-direction:column;align-items:center;gap:6px}
 .cg{display:grid;gap:3px}
@@ -460,10 +463,15 @@ body.mainscr #vit,body.uioff #vit{display:none!important}
 <small>Change keys in Settings &rarr; Controls. Left click break &middot; Right click place / use &middot; 1&ndash;0 or wheel for hotbar &middot; B utilities &middot; /help for commands</small>
 </div></div>
 
-<div class="ov" id="main"><div id="auth"><div id="auth-actions"><a id="discord" href="https://discord.gg/z8fMXfEJZg" target="_blank" rel="noopener noreferrer" aria-label="Join our Discord" title="Join our Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 5.3a18 18 0 0 0-4.4-1.4l-.6 1.2a16 16 0 0 0-4.4 0l-.6-1.2a18 18 0 0 0-4.4 1.4C2 9.5 1.2 13.6 1.6 17.7a18 18 0 0 0 5.4 2.7l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 10.4 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.8-3.2-12.4ZM8.8 14.7c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Zm6.4 0c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Z"/></svg><span>Join</span></a><button id="sgi" disabled>Login</button></div><small id="sgu"></small><small id="sgm"></small></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
+<div class="ov" id="main"><div id="auth"><div id="auth-actions"><a id="discord" href="https://discord.gg/z8fMXfEJZg" target="_blank" rel="noopener noreferrer" aria-label="Join our Discord" title="Join our Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 5.3a18 18 0 0 0-4.4-1.4l-.6 1.2a16 16 0 0 0-4.4 0l-.6-1.2a18 18 0 0 0-4.4 1.4C2 9.5 1.2 13.6 1.6 17.7a18 18 0 0 0 5.4 2.7l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 10.4 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.8-3.2-12.4ZM8.8 14.7c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Zm6.4 0c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Z"/></svg><span>Join</span></a><button id="sgi" disabled>Login</button><button id="sge" disabled>Email</button></div><small id="sgu"></small><small id="sgm"></small></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
 <h1>MANCRAFT</h1>
 <div id="nmw"><input type="text" id="lobname" maxlength="12" placeholder="Your Nickname" autocomplete="off" spellcheck="false"></div>
 <div class="gms"><button class="gm" id="gm1">Open World</button><button class="gm" id="gm2">Survival</button></div></div>
+<div class="ov" id="emailAuth" style="display:none"><div class="p"><button class="xb" id="emailClose" aria-label="Close">&#10005;</button><h1>Email account</h1>
+<label>Email<input id="emailAddress" type="email" autocomplete="email" maxlength="254"></label>
+<label>Password<input id="emailPassword" type="password" autocomplete="current-password"></label>
+<div class="row"><button id="emailSignIn">Sign in</button><button class="t" id="emailSignUp">Create account</button></div>
+<button class="t" id="emailReset">Reset password</button><small id="emailMessage"></small></div></div>
 <div class="ov" id="lob" style="display:none"><div class="p"><button class="xb" id="xlob" aria-label="Close">&#10005;</button><h1 id="lobt">Open World</h1>
 <label id="lobsrvw" style="display:none">Server<input type="text" id="lobsrv" placeholder="wss://play.man-craft.workers.dev" autocomplete="off"></label>
 
@@ -508,9 +516,10 @@ const C = {
 const A={user:null,configured:!!(C&&C.apiKey&&C.projectId&&C.appId)};Object.defineProperty(window,'MCAuth',{value:A,writable:false,configurable:false});
 const BETA_LIMIT=50,emit=()=>window.dispatchEvent(new Event('mcauth')),G='https://www.gstatic.com/firebasejs/10.14.1/';
 if(A.configured){try{
- const[{initializeApp},{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut},{getFirestore,doc,getDoc,setDoc,runTransaction,serverTimestamp}]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+ const[{initializeApp},{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut},{getFirestore,doc,getDoc,setDoc,runTransaction,serverTimestamp}]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
  const app=initializeApp(C),au=getAuth(app),db=getFirestore(app),ref=k=>{const u=au.currentUser;if(!u)throw new Error('Not signed in');return doc(db,'players',u.uid,'saves',k)};
  A.signIn=()=>signInWithPopup(au,new GoogleAuthProvider());A.signOut=()=>signOut(au);A.token=()=>{const u=au.currentUser;if(!u)return Promise.reject(new Error('Not signed in'));return u.getIdToken()};
+ A.emailSignIn=(email,password)=>signInWithEmailAndPassword(au,email,password);A.emailSignUp=(email,password)=>createUserWithEmailAndPassword(au,email,password);A.passwordReset=email=>sendPasswordResetEmail(au,email);
  A.load=async k=>{const d=await getDoc(ref(k));return d.exists()?d.data():null};A.save=(k,d)=>setDoc(ref(k),d);
  /* profile (capes + rank). First sign-in creates it; the first BETA_LIMIT accounts get the Beta Tester cape + [BT] rank. Counter and profile are written in ONE transaction. */
  A.profile=()=>{const u=au.currentUser;if(!u)return Promise.reject(new Error('Not signed in'));const pr=doc(db,'players',u.uid,'profile','main'),ct=doc(db,'meta','betaCounter');
@@ -1192,7 +1201,7 @@ function setB0(x,y,z,b){if(y<0||y>191)return;{const ar=chunk(x>>5,y>>5,z>>5),ix=
     not only the ones next to the edited block. They are queued (dc) and rebuilt a few per frame instead of all at once. */
  if(!MENU.on)for(let a=(x-SR)>>5;a<=(x+SR)>>5;a++)for(let b=(y-SR)>>5;b<=(y+SR)>>5;b++){if(b<0||b>5)continue;for(let e=(z-SR)>>5;e<=(z+SR)>>5;e++){const k=a+','+b+','+e;if(!seen.has(k)&&meshes.has(k))dc.add(k)}}}
 
-let SRVAPPLY=false;const EDITS=new Map(),MP={have:new Set(),want:[],name:'',lastInv:'',ws:null,url:'',lobby:'',players:new Map(),id:0,mobOwner:0,mobSeq:0,mobNetT:0,dropNetT:0,tries:0,ready:false,joined:false,status:'',last:'',lt:0,rt:0};
+let SRVAPPLY=false;const EDITS=new Map(),MP={have:new Set(),want:[],name:'',lastInv:'',ws:null,url:'',lobby:'',players:new Map(),id:0,mobOwner:0,mobSeq:0,mobNetT:0,dropNetT:0,tries:0,ready:false,joined:false,status:'',last:'',lt:0,rt:0,tp:0};
 const NB6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 function lavaCheck(x,y,z){const b=getB(x,y,z);if(b==88){for(const n of NB6)if(getB(x+n[0],y+n[1],z+n[2])==14){setB(x,y,z,127);return}}else if(b==14)for(const n of NB6){const a=x+n[0],c=y+n[1],d=z+n[2];if(getB(a,c,d)==88)setB(a,c,d,127)}}
 function setB(x,y,z,b){setB0(x,y,z,b);if(b==14||b==88)lavaCheck(x,y,z);if(MP.ws&&!SRVAPPLY&&y>=0&&y<=191)mpSendBlock(x,y,z,b);if(!MP.url&&y>=0&&y<=191){const k=x+','+y+','+z,d=DOORS.get(k);EDITS.set(k,d===undefined?[b]:[b,d])}}
@@ -1787,8 +1796,20 @@ $('gm1').onclick=()=>{pend='open';$('lobt').textContent='Open World';lobOpen()};
 $('gm2').onclick=()=>{pend='peace';$('lobt').textContent='Survival';lobOpen()};
 $('xlob').onclick=()=>{$('lob').style.display='none'};$('xmenu').onclick=()=>$('play').click();$('xskn').onclick=()=>closeInv(true);$('xinv').onclick=()=>closeInv(true);
 function srvBase(){const f=$('lobsrv').value.trim();let b=f||MP_SERVER;if(!b){if(!/^https?:$/.test(location.protocol))return null;b=location.origin}b=b.replace(/\/+$/,'');return /^(https?|wss?):\/\//.test(b)?b:'https://'+b}
-function launch(lb){if(!nameOk())return;let url=null;
+async function registerPlayer(url,username){const A=window.MCAuth;if(!signed()||!A||!A.token)throw new Error('Sign in with Google or email to play multiplayer.');
+ const endpoint=new URL(url);endpoint.protocol=endpoint.protocol=='wss:'?'https:':'http:';endpoint.pathname=endpoint.pathname.replace(/\/ws\/?$/,'')+'/api/player';endpoint.search='';endpoint.hash='';
+ const token=await A.token(),r=await fetch(endpoint.href,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({username})});
+ let data;try{data=await r.json()}catch(e){throw new Error('The server returned an invalid player registration response.')}
+ if(!r.ok)throw new Error(data&&typeof data.error=='string'?data.error:'Could not register player name.');
+ if(!data||typeof data.username!='string'||!data.username)throw new Error('The server returned an invalid player name.');
+ return data.username}
+let launchPending=false;
+async function launch(lb){if(launchPending||!nameOk())return;let url=null;
  if(lb){url=mpUrl(lb,pend);if(!url){$('lobmsg').textContent='Enter your server address (wss://...) to play online.';$('lobsrvw').style.display='block';return}}
+ if(lb){launchPending=true;$('lobplay').disabled=true;$('lobgo').disabled=true;$('lobjoin').disabled=true;
+  try{$('lobname').value=await registerPlayer(url,cleanName($('lobname').value))}
+  catch(e){$('lobmsg').textContent=e&&e.message?e.message:'Could not register player name.';return}
+  finally{launchPending=false;$('lobplay').disabled=false;$('lobgo').disabled=false;$('lobjoin').disabled=!signed()}}
  lsSet('cc_name',cleanName($('lobname').value));if(signed()&&lb)lsSet('cc_lobby',lb);$('lobmsg').textContent='';$('lob').style.display='none';
  mpLeave();startGame(pend);beginGame(url,lb)}
 const isOffline=()=>!signed()||!navigator.onLine;
@@ -1805,7 +1826,7 @@ $('lobplay').onclick=async()=>{if(!nameOk())return;if(isOffline())return launch(
   if(!lb){msg.textContent='No lobby with players found - starting solo.';await sleep(900)}}
  launch(lb)};
 $('lobjoin').onclick=()=>{$('lobrow').style.display='flex';$('lobin').focus()};
-$('lobgo').onclick=()=>{if(!signed())return $('lobmsg').textContent='Sign in with Google to join a lobby.';const lb=$('lobin').value.trim();if(!lb)return $('lobmsg').textContent='Enter a lobby name or code.';if(!nameOk())return;launch(lb)};
+$('lobgo').onclick=()=>{if(!signed())return $('lobmsg').textContent='Sign in with Google or email to join a lobby.';const lb=$('lobin').value.trim();if(!lb)return $('lobmsg').textContent='Enter a lobby name or code.';if(!nameOk())return;launch(lb)};
 function startGame(m){mode=m;SOLO.on=false;EDITS.clear();MENU.on=false;MENU.tok++;wdirty=true;COWA.clear();COWT=0;sl();
  if(wdirty||ents.length){chunks.clear();for(const[,a]of meshes)rm(a);meshes.clear();queue.length=0;dc.clear();for(const e of ents){scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material)}ents.length=0;wdirty=false;dirty=true}
  inv.fill(null);armor.fill(null);if(m=='open')D.hotbar.forEach((id,i)=>inv[i]={id,n:999});
@@ -1818,7 +1839,7 @@ setInterval(()=>{if(scr=='game'&&!locked&&!isInv&&!bOpen&&!chatOpen&&!gSet){gSet
 function closeWins(x){if(x!='inv'&&isInv)closeInv(false);if(x!='b'&&bOpen)bOpen=false;if(x!='set')gSet=false;if(x!='chat'&&chatOpen)chatClose(false)}
 function openWin(w){if(scr!='game')return;closeWins(w);if(w=='b'){bOpen=true;renderB()}else if(w=='set')gSet=true;if(locked)document.exitPointerLock();updateUI()}
 document.addEventListener('mousemove',e=>{const cs=$('cur').style;cs.left=e.clientX+'px';cs.top=e.clientY+'px';if(!locked)return;const s=.0022*sens*Math.min(1,cf/baseFov);yaw-=e.movementX*s;pitch=Math.max(-1.55,Math.min(1.55,pitch-e.movementY*s))});
-addEventListener('mousedown',e=>{if(!locked)return;held=e.button;if(held==2)act(2);cd=.5;if(held==0&&!aimBehind())swing=1});
+addEventListener('mousedown',e=>{if(!locked)return;held=e.button;if(MP.url&&MP.ready)mpSend({t:'clk'});if(held==2)act(2);cd=.5;if(held==0&&!aimBehind())swing=1});
 addEventListener('mouseup',()=>held=-1);
 addEventListener('mousedown',e=>{if(chatOpen&&e.button==0&&e.target!==$('chi'))chatClose(true)},true);
 addEventListener('touchstart',e=>{if(chatOpen&&!$('chi').contains(e.target))chatClose(false)},{capture:true,passive:true});
@@ -1861,23 +1882,26 @@ function chatSubmit(){const t=$('chi').value.replace(/[\u0000-\u001f]/g,'').trim
  if(t[0]=='/')return runCmd(t);
  const n=performance.now();if(n-chatLast<1500){chatAdd('','Slow down! Wait '+((1500-(n-chatLast))/1000).toFixed(1)+'s before sending another message.',1);return}
  if(!MP.ws){chatAdd('','You are alone here - chat needs a multiplayer lobby. Commands still work (/help).',1);return}chatLast=n;mpSend({t:'c',m:t.slice(0,120)})}
-function tpTo(x,y,z){pos[0]=x;pos[1]=Math.max(1,Math.min(250,y));pos[2]=z;vx=vy=vz=0;clearBlockOverlap();syncPos();dirty=true}
-function goToSpawn(){if(inSpawnChunk(pos[0],pos[2])){chatAdd('','You can only teleport to spawn from outside the spawn chunk.',1);return false}
+function tpTo(x,y,z,serverApproved){if(MP.url&&mode=='peace'&&!serverApproved){chatAdd('','Local teleports are disabled in Survival. Use /tp <player> to request one.',1);return false}
+ if(MP.url&&mode=='open')MP.tp=1;pos[0]=x;pos[1]=Math.max(1,Math.min(250,y));pos[2]=z;vx=vy=vz=0;clearBlockOverlap();syncPos();dirty=true;return true}
+function goToSpawn(){if(MP.url&&mode=='peace'){chatAdd('','Local teleports are disabled in Survival. Use /tp <player> to request one.',1);return false}
+ if(inSpawnChunk(pos[0],pos[2])){chatAdd('','You can only teleport to spawn from outside the spawn chunk.',1);return false}
  const cx=Math.floor(SP[0]/32),cz=Math.floor(SP[2]/32),x=cx*32+Math.floor(Math.random()*32)+.5,z=cz*32+Math.floor(Math.random()*32)+.5;
- tpTo(x,H(Math.floor(x),Math.floor(z))+3,z);return true}
+ return tpTo(x,H(Math.floor(x),Math.floor(z))+3,z)}
 function runCmd(t){const a=t.slice(1).trim().split(/\s+/),c=(a.shift()||'').toLowerCase(),say=m=>chatAdd('',m,1);
  if(c=='help'){say('Commands: /help  /tp <player | x y z>  /spawn  /players  /home [name]  /resettime  /time')}
- else if(c=='home'){ptLoad();const n=a.join(' ').toLowerCase(),f=q=>q&&q[3]&&q[3].toLowerCase()==n,p=n?PTS.find(f):(PTS.find(q=>q&&q[3]&&q[3].toLowerCase()=='home')||PTS.find(q=>q));if(p){tpTo(p[0],p[1],p[2]);say('Teleported to '+p[3]+'.')}else say(n?'No saved point named '+n+'.':'No home set. Save a point named Home in Utilities (B).')}
+ else if(c=='home'){ptLoad();const n=a.join(' ').toLowerCase(),f=q=>q&&q[3]&&q[3].toLowerCase()==n,p=n?PTS.find(f):(PTS.find(q=>q&&q[3]&&q[3].toLowerCase()=='home')||PTS.find(q=>q));if(p&&tpTo(p[0],p[1],p[2]))say('Teleported to '+p[3]+'.');else if(!p)say(n?'No saved point named '+n+'.':'No home set. Save a point named Home in Utilities (B).')}
  else if(c=='time'){const w=(a[0]||'').toLowerCase(),M={day:DAYSEC*.5,noon:DAYSEC*.5,sunrise:0,sunset:DAYSEC,night:DAYSEC*1.5,midnight:DAYSEC*1.5};
   if(w=='sync'){todOff=0;say('Time synced.')}else if(w in M){const cur=(Date.now()/1000)%(DAYSEC*2);todOff=M[w]-cur;say('Time set to '+w+' (only on your screen, for testing).')}else say('Usage: /time day | night | sunrise | sunset | sync')}
  else if(c=='resettime'){if(!MP.url)say('Resets only happen in multiplayer lobbies.');else mpSend({t:'rt'})}
  else if(c=='spawn'){if(goToSpawn())say('Teleported to spawn.')}
  else if(c=='players'){const n=[MP.name,...[...MP.players.values()].map(q=>q.name)];say('Players online ('+n.length+'): '+n.join(', '))}
  else if(c=='tp'){const A=a.map(v=>v.replace(/['"]/g,'')).filter(Boolean);
-  if(A.length==3){const cv3=A.map((v,i)=>v[0]=='~'?pos[i]+(+v.slice(1)||0):+v);if(cv3.every(Number.isFinite)){tpTo(cv3[0],cv3[1],cv3[2]);say('Teleported to '+cv3.map(v=>Math.round(v*10)/10).join(' ')+'.');return}}
+  if(A.length==3){const cv3=A.map((v,i)=>v[0]=='~'?pos[i]+(+v.slice(1)||0):+v);if(cv3.every(Number.isFinite)){if(tpTo(cv3[0],cv3[1],cv3[2]))say('Teleported to '+cv3.map(v=>Math.round(v*10)/10).join(' ')+'.');return}}
   const w=a.join('').replace(/['"]/g,'').toLowerCase();if(!w){say('Usage: /tp <player>  or  /tp <x> <y> <z>  (~ = relative)');return}
   const L=[...MP.players.values()];let q=L.find(p=>p.name.toLowerCase()==w);if(!q){const m=L.filter(p=>p.name.toLowerCase().startsWith(w));if(m.length==1)q=m[0]}
-  if(!q)say('Player not found: '+w);else if(!q.has)say(q.name+"'s position is not known yet.");else{tpTo(q.tx_,q.ty,q.tz);say('Teleported to '+q.name+'.')}}
+  if(!q)say('Player not found: '+w);else if(MP.url&&mode=='peace'){mpSend({t:'tpr',to:q.id});say('Teleport request sent to '+q.name+'. They must accept it.')}
+  else if(!q.has)say(q.name+"'s position is not known yet.");else if(tpTo(q.tx_,q.ty,q.tz))say('Teleported to '+q.name+'.')}
  else say('Unknown command. Type /help')}
 /* ---------- accounts + cloud saves ---------- */
 const SOLO={on:false},signed=()=>!!(window.MCAuth&&MCAuth.user);
@@ -1889,7 +1913,7 @@ function applyMe(s){if(Array.isArray(s.inv)){unpackItems(s.inv,46).forEach((v,i)
 async function soloSave(){if(!SOLO.on||MP.url||scr!='game'||!signed())return;
  const ed=[];for(const[k,v]of EDITS){if(ed.length>=150000)break;const p=k.split(',');ed.push(+p[0],+p[1],+p[2],v[0],v[1]===undefined?-1:v[1])}
  const ch={},fu={};for(const[k,a]of CH)ch[k]=packItems(a);for(const[k,f]of FUR)fu[k]={s:packItems(f.s),b:f.burn,m:f.max,p:f.prog};
- try{await MCAuth.save(mode,{v:1,seed:WSEED,pos:pos.map(v=>Math.round(v*100)/100),yaw,pitch,inv:JSON.stringify([...packItems(inv),...packItems(armor)]),skin:JSON.stringify(skData()),ed:JSON.stringify(ed),ch:JSON.stringify(ch),fu:JSON.stringify(fu),t:Date.now()})}catch(e){}}
+ try{await MCAuth.save(mode,{v:1,seed:WSEED,pos:pos.map(v=>Math.round(v*100)/100),yaw,pitch,inv:JSON.stringify([...packItems(inv),...packItems(armor)]),skin:JSON.stringify(skData()),ed:JSON.stringify(ed),ch:JSON.stringify(ch),fu:JSON.stringify(fu),time:mode=='peace'?tod():DAYSEC*.5,t:Date.now()})}catch(e){}}
 const soloFetch=()=>signed()?MCAuth.load(mode):Promise.resolve(null);
 function soloApplyWorld(s){const ed=JSON.parse(s.ed||'[]');if(Array.isArray(ed))for(let i=0;i+4<ed.length&&i<750000;i+=5){const x=ed[i]|0,y=ed[i+1]|0,z=ed[i+2]|0,b=ed[i+3]|0;if(y<0||y>191||(b!==0&&!BL[b]))continue;const d=ed[i+4]<0?undefined:(ed[i+4]|0);mpApply(x,y,z,b,d);EDITS.set(x+','+y+','+z,d===undefined?[b]:[b,d])}
  const ch=JSON.parse(s.ch||'{}');if(ch&&typeof ch=='object')for(const k in ch)if(/^-?\d+,\d+,-?\d+$/.test(k))CH.set(k,unpackItems(ch[k],36));
@@ -1898,11 +1922,37 @@ function soloApplyPlayer(s){const px=s.pos&&s.pos[0],py=s.pos&&s.pos[1],pz=s.pos
 setInterval(soloSave,30000);addEventListener('visibilitychange',()=>{if(document.hidden)soloSave()});
 setInterval(()=>mpInvFlush(),3000);
 const GOOGLE_ICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2l6.5 5C41.2 35.6 43.6 30.5 43.6 24.5z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.4-4.7l-6.5-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4l-6.7 5.2C9.2 39.6 16 44 24 44z"/><path fill="#FBBC05" d="M12.6 27.9a12 12 0 0 1 0-7.8l-6.7-5.2a20 20 0 0 0 0 18.2l6.7-5.2z"/><path fill="#EA4335" d="M24 11.7c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.7 29.5 4 24 4 16 4 9.2 8.4 5.9 14.9l6.7 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg>';
-function authUI(){const A=window.MCAuth,b=$('sgi'),u=$('sgu');
- if(!A||!A.configured){b.disabled=true;b.classList.remove('login');b.textContent='Google sign-in not set up';u.textContent='';return}
- b.disabled=false;if(A.user){b.classList.remove('login');b.textContent='Sign out';u.textContent='Signed in as '+(A.user.displayName||A.user.email)+' - progress is saved';if(!$('lobname').value)$('lobname').value=cleanName((A.user.displayName||'').split(' ')[0])}
+function authUI(){const A=window.MCAuth,b=$('sgi'),eb=$('sge'),u=$('sgu');
+ if(!A||!A.configured){b.disabled=true;eb.disabled=true;b.classList.remove('login');b.textContent='Google sign-in not set up';u.textContent='';return}
+ b.disabled=false;eb.disabled=false;if(A.user){b.classList.remove('login');b.textContent='Sign out';u.textContent='Signed in as '+(A.user.displayName||A.user.email)+' - progress is saved';if(!$('lobname').value)$('lobname').value=cleanName((A.user.displayName||'').split(' ')[0])}
  else{b.classList.add('login');b.innerHTML=GOOGLE_ICON+'<span>Login</span>';}}
 $('sgi').onclick=()=>{const A=window.MCAuth;$('sgm').textContent='';if(!A||!A.configured)return;(A.user?A.signOut():A.signIn()).catch(()=>{$('sgm').textContent='Sign-in failed'})};
+$('sge').onclick=()=>{const A=window.MCAuth;if(!A||!A.configured)return;$('emailMessage').textContent='';$('emailAddress').value=A.user&&A.user.email||'';$('emailPassword').value='';$('emailAuth').style.display='flex';$('emailAddress').focus()};
+$('emailClose').onclick=()=>{$('emailAuth').style.display='none'};
+$('emailAuth').onclick=e=>{if(e.target===$('emailAuth'))$('emailAuth').style.display='none'};
+function emailError(e){const c=e&&e.code||'';if(c=='auth/invalid-email')return'Enter a valid email address.';
+ if(c=='auth/invalid-credential'||c=='auth/wrong-password'||c=='auth/user-not-found')return'Email or password is incorrect.';
+ if(c=='auth/email-already-in-use')return'An account already uses this email.';
+ if(c=='auth/weak-password')return'Password must be at least 6 characters.';
+ if(c=='auth/too-many-requests')return'Too many attempts. Try again later.';
+ if(c=='auth/network-request-failed')return'Network error. Check your connection and try again.';
+ if(c=='auth/operation-not-allowed'||c=='auth/admin-restricted-operation')return'Enable Email/Password sign-in in Firebase Authentication settings.';
+ return'Email account request failed.'}
+function emailFields(){const email=$('emailAddress').value.trim(),password=$('emailPassword').value;
+ if(!email){$('emailMessage').textContent='Enter your email address.';return null}
+ return{email,password}}
+$('emailSignIn').onclick=async()=>{const A=window.MCAuth,v=emailFields();if(!v)return;if(!v.password){$('emailMessage').textContent='Enter your password.';return}
+ const b=$('emailSignIn');b.disabled=true;$('emailMessage').textContent='';
+ try{await A.emailSignIn(v.email,v.password);$('emailPassword').value='';$('emailAuth').style.display='none';$('sgm').textContent=''}
+ catch(e){$('emailMessage').textContent=emailError(e)}finally{b.disabled=false}};
+$('emailSignUp').onclick=async()=>{const A=window.MCAuth,v=emailFields();if(!v)return;if(v.password.length<6){$('emailMessage').textContent='Password must be at least 6 characters.';return}
+ const b=$('emailSignUp');b.disabled=true;$('emailMessage').textContent='';
+ try{await A.emailSignUp(v.email,v.password);$('emailPassword').value='';$('emailAuth').style.display='none';$('sgm').textContent='Account created. Choose your player name before joining online.'}
+ catch(e){$('emailMessage').textContent=emailError(e)}finally{b.disabled=false}};
+$('emailReset').onclick=async()=>{const A=window.MCAuth,v=emailFields();if(!v)return;const b=$('emailReset');b.disabled=true;$('emailMessage').textContent='';
+ try{await A.passwordReset(v.email);$('emailMessage').textContent='If an account exists for this address, a reset email has been sent.'}
+ catch(e){$('emailMessage').textContent=e&&e.code=='auth/user-not-found'?'If an account exists for this address, a reset email has been sent.':emailError(e)}finally{b.disabled=false}};
+$('emailPassword').onkeydown=e=>{if(e.key=='Enter')$('emailSignIn').click()};
 addEventListener('mcauth',authUI);authUI();
 
 /* ---------- keep running in a background tab (rendering pauses, the player and networking do not) ---------- */
@@ -1997,7 +2047,7 @@ $('ptsetb').onclick=()=>{const i=PTS.findIndex(p=>!p);if(i<0){$('ptmsg').textCon
 $('ptdel').onclick=()=>{const p=PTS[+$('ptsel').value];if(!p)return;$('cfmt').textContent='Are you sure you want to delete \''+p[3]+'\'?';$('cfm').style.display='flex'};
 $('cfmy').onclick=()=>{const i=+$('ptsel').value;if(PTS[i]){PTS[i]=null;ptSave()}$('cfm').style.display='none';fillPts()};
 $('cfmn').onclick=$('xcfm').onclick=()=>{$('cfm').style.display='none'};
-$('ptgob').onclick=()=>{const p=PTS[+$('ptsel').value];if(p){tpTo(p[0],p[1],p[2]);bClose(true)}};
+ $('ptgob').onclick=()=>{const p=PTS[+$('ptsel').value];if(p&&tpTo(p[0],p[1],p[2]))bClose(true)};
 $('tpsend').onclick=()=>{const id=+$('tpsel').value,q=MP.players.get(id);if(!q)return;mpSend({t:'tpr',to:id});$('tpmsg').textContent='Request sent to '+q.name+'.'};
 (()=>{const gen=()=>{const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');let g=x.createLinearGradient(0,0,0,90);g.addColorStop(0,'#6bb7f2');g.addColorStop(1,'#d8efff');x.fillStyle=g;x.fillRect(0,0,160,90);
  x.fillStyle='#fff6a8';x.fillRect(118,10,16,16);x.fillStyle='#ffffffcc';x.fillRect(20,16,34,8);x.fillRect(30,12,22,6);x.fillRect(80,28,28,7);
@@ -2112,17 +2162,19 @@ function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad ser
  MP.ws=ws;MP.ready=false;mpStatus('Connecting...');
  ws.onopen=async()=>{MP.tries=0;MP.lastInv='';let tok='';try{if(signed())tok=await MCAuth.token()}catch(e){}
   try{if(signed()&&MCAuth.profile){const pr=await MCAuth.profile();PROFILE={capes:pr.capes||[],rank:pr.rank||''};capeApply()}}catch(e){}
-  if(MP.ws!==ws)return;ws.send(JSON.stringify({t:'hi',v:3,name:MP.name=cleanName($('lobname').value)||'Player',skin:mpSkinMsg(),cape:myCape,tok}))};
+  if(MP.ws!==ws)return;ws.send(JSON.stringify({t:'hi',v:5,name:MP.name=cleanName($('lobname').value)||'Player',skin:mpSkinMsg(),cape:myCape,tok}))};
  ws.onmessage=e=>{if(MP.ws===ws)mpMsg(e.data)};
  ws.onclose=ev=>{if(MP.ws!==ws)return;MP.ws=null;MP.ready=false;mpClear();
   if(ev.code==4001){MP.url='';mpStatus('Lobby is full');return}
   if(ev.code==4010){MP.url='';mpStatus('Disconnected: suspicious movement');return}
-  if(ev.code==4005){MP.url='';mpStatus('Sign in with Google to play multiplayer');return}
+  if(ev.code==4014){MP.url='';$('mm').click();showToast('Kicked: over 30 gameplay clicks in one second');return}
+  if(ev.code==4005){MP.url='';mpStatus('Sign in with Google or email to play multiplayer');return}
+  if(ev.code==4006){MP.url='';$('mm').click();showToast('Register your player name before joining online');return}
   if(ev.code==4013){MP.url='';mpStatus('The game was updated. Reload this page (Ctrl+Shift+R) and join again.');return}
   if(ev.code==4002||ev.code==4003){MP.url='';mpStatus(ev.code==4002?'That name is already taken in this lobby. Go back and pick another.':'Invalid name.');return}
   if(MP.url&&MP.tries<8){MP.tries++;mpStatus('Disconnected, retrying...');MP.rt=setTimeout(mpOpen,Math.min(8000,500*2**MP.tries))}else{MP.url='';mpStatus('Could not reach the server');$('mps').textContent='Could not reach the server (solo mode)'}};
  ws.onerror=()=>{}}
-function mpLeave(){mpWantFn=null;TPR.cur=null;$('tpt').style.display='none';if(bOpen)bClose(false);if(chatOpen)chatClose(false);$('chl').innerHTML='';$('chl').style.display='none';clearTimeout(MP.rt);MP.url='';const w=MP.ws;MP.ws=null;MP.ready=false;MP.joined=false;if(w)try{w.close()}catch(e){}mpClear();clearMobs();for(const e of [...ents])if(e.eid)mpDropRemove(e.eid);$('mps').textContent=''}
+function mpLeave(){mpWantFn=null;TPR.cur=null;MP.tp=0;$('tpt').style.display='none';if(bOpen)bClose(false);if(chatOpen)chatClose(false);$('chl').innerHTML='';$('chl').style.display='none';clearTimeout(MP.rt);MP.url='';const w=MP.ws;MP.ws=null;MP.ready=false;MP.joined=false;if(w)try{w.close()}catch(e){}mpClear();clearMobs();for(const e of [...ents])if(e.eid)mpDropRemove(e.eid);$('mps').textContent=''}
 /* ---- requests the server checks: inventory sync, mining, loot, damage ---- */
 let mpInvT=0;
 function mpInvFlush(){if(!MP.ws||!MP.ready||!signed())return;const a=packItems(inv),ar=armor.map(s=>s?[s.id,1]:0),j=JSON.stringify([a,ar]);if(j==MP.lastInv)return;MP.lastInv=j;mpSend({t:'inv',a,ar})}
@@ -2142,7 +2194,7 @@ function plAim(){if(!MP.ws||!surv())return null;const d=dirv(),ox=pos[0],oy=pos[
  return best}
 function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  switch(m.t){
- case'init':MP.srv=m.v===3;if(!MP.srv)chatAdd('','The server is outdated: deploy the new worker.js.',1);MP.id=m.id;MP.mobOwner=m.mobOwner||0;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);for(const d of m.drops||[])mpDropAdd(d);mpMobs(MP.mobOwner,m.mobs||[]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
+ case'init':MP.srv=m.v===5;if(!MP.srv)chatAdd('','The server is outdated: deploy the new worker.js.',1);MP.id=m.id;MP.mobOwner=m.mobOwner||0;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);for(const d of m.drops||[])mpDropAdd(d);mpMobs(MP.mobOwner,m.mobs||[]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
  case'c':chatAdd(m.name,m.m,0,rankOf(m));break;
  case'sys':chatAdd('',m.m,1);break;
  case'ready':MP.rdy=true;mpWantFn=mpWant;break;
@@ -2175,9 +2227,10 @@ function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  case'invset':mpInvSet(m);break;
  case'dmg':mpDamage(m);break;
  case'died':die();break;
- case'respawn':SV.hp=Math.max(1,Math.min(100,+m.hp||100));break;
+ case'respawn':SV.hp=Math.max(1,Math.min(100,+m.hp||100));if([m.x,m.y,m.z].every(Number.isFinite))tpTo(m.x,m.y,m.z,true);break;
  case'hp':SV.hp=Math.max(1,Math.min(100,+m.hp||1));break;
- case'tp':tpTo(m.x,m.y,m.z);chatAdd('','Teleported to '+m.name+'.',1);break;
+ case'tp':tpTo(m.x,m.y,m.z,true);chatAdd('','Teleported to '+m.name+'.',1);break;
+ case'pfix':if([m.x,m.y,m.z].every(Number.isFinite)){pos[0]=m.x;pos[1]=m.y;pos[2]=m.z;vx=vy=vz=0;clearBlockOverlap();dirty=true}break;
  case'ar':{const q=MP.players.get(m.id);if(q)mpArmor(q,m.a);break}
  case'hurt':{const q=MP.players.get(m.id);if(q)q.hurt=.35;break}
  case'full':mpStatus('Lobby is full');break}}
@@ -2252,12 +2305,12 @@ function mpFrame(dt){if(!MP.players.size)return;const k=Math.min(1,12*dt);
   if(tv&&q.c){q.vt=(q.vt||0)-dt;if(q.vt<=0){q.vt=.1;q.seen=lineClear(camera.position.x,camera.position.y,camera.position.z,q.x,q.y+1.4,q.z)}tv=q.seen!==false}
   q.tag.visible=tv;
   if(d2<(RH*32)**2)putShadow(q.sh,q.x,q.y+.05,q.z,.9);else q.sh.visible=false}}
-/* send my state ~15x/s (and once a second when standing still) */
-function mpSendState(){if(!MP.ws||MP.ws.readyState!=1||!MP.ready||scr!='game')return;const now=performance.now(),sw=swing>.5?1:0,h=inv[slot]?inv[slot].id:0,c=crouching?1:0,
- key=[pos[0].toFixed(2),pos[1].toFixed(2),pos[2].toFixed(2),yaw.toFixed(2),pitch.toFixed(2),h,c,SV.kills].join();
+function mpSendState(){if(!MP.ws||MP.ws.readyState!=1||!MP.ready||scr!='game')return;const now=performance.now(),sw=swing>.5?1:0,h=inv[slot]?inv[slot].id:0,c=crouching?1:0,f=fly&&mode=='open'?1:0,tp=MP.tp?1:0,
+ key=[pos[0].toFixed(2),pos[1].toFixed(2),pos[2].toFixed(2),yaw.toFixed(2),pitch.toFixed(2),h,c,f,tp,SV.kills].join();
+ if(now-MP.lt<80)return;
  if(!sw&&key==MP.last&&now-MP.lt<1000)return;MP.last=key;MP.lt=now;
- const r=v=>Math.round(v*1000)/1000;mpSend({t:'p',x:r(pos[0]),y:r(pos[1]),z:r(pos[2]),yaw:r(yaw),pitch:r(pitch),h,c,sw,k:SV.kills})}
-setInterval(mpSendState,66);
+ const r=v=>Math.round(v*1000)/1000;mpSend({t:'p',x:r(pos[0]),y:r(pos[1]),z:r(pos[2]),yaw:r(yaw),pitch:r(pitch),h,c,f,tp,sw,k:SV.kills});MP.tp=0}
+setInterval(mpSendState,80);
 
 /* ---------- main loop ---------- */
 let queue=[],lastC='',last=performance.now();
@@ -2274,7 +2327,7 @@ function nextReadyChunk(){for(let i=queue.length-1;i>=0;i--){const q=queue[i],[,
   if(!MENU.on)for(let dx=-1;dx<=1&&ready;dx++)for(let dy=-1;dy<=1&&ready;dy++)for(let dz=-1;dz<=1;dz++){const y=cy+dy;if(y>=0&&y<6&&!chunks.has((cx+dx)+','+y+','+(cz+dz))){ready=false;break}}
   if(ready)return queue.splice(i,1)[0]}return null}
 
-/* ---------- day / night (12 min day + 12 min night, derived from the wall clock so every player sees the same sky) ---------- */
+/* ---------- day / night (15 mins each, derived from the wall clock so every player sees the same sky) ---------- */
 const DAYSEC=900;let todOff=0;
 const tod=()=>(((Date.now()/1000+todOff)%(DAYSEC*2))+DAYSEC*2)%(DAYSEC*2);
 const FOGD=new THREE.Color(0xc7e0fa),FOGN=new THREE.Color(.025,.035,.08),FOGC=new THREE.Color(0xc7e0fa);
@@ -2312,7 +2365,7 @@ function eatFx(done){const d=dirv(),ex=pos[0]+d[0]*.55,ey=pos[1]+eyeH-.28+d[1]*.
 function vitHud(){const on=surv();if(SV.sh!==on){SV.sh=on;document.body.classList.toggle('surv',on)}if(!on)return;
  const h=Math.ceil(SV.hp),g=Math.ceil(SV.hg);if(h==SV.lh&&g==SV.lg)return;SV.lh=h;SV.lg=g;const bs=$('vit').children;
  bs[0].firstChild.style.width=h+'%';bs[0].lastChild.textContent=h+'/100';bs[1].firstChild.style.width=g+'%';bs[1].lastChild.textContent=g+'/100'}
-const HUNGER_DRAIN=100/540;
+const HUNGER_DRAIN=100/(540*4);
 function survTick(dt){vitHud();if(!surv()){SV.eat=0;return}
  const sp=Math.hypot(vx,vz),activeSprint=sprinting&&sp>3,jumping=!fly&&!onG&&vy>0;
  if(activeSprint||jumping)SV.hg=Math.max(0,SV.hg-HUNGER_DRAIN*dt);
@@ -2468,7 +2521,7 @@ async function beginGame(url,lb){const id=++LOAD.id,live=()=>LOAD.id==id;
  else{if(signed()){loadSet('Loading world changes','Fetching your saved world...',.15);
    try{save=await soloFetch()}catch(e){if(live())abortLoad('Could not load your saved game. Check your connection and try again.');return}
    if(!live())return}
-  setSeed(save?(save.seed===undefined?0:save.seed):newSeed());pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];
+  setSeed(save?(save.seed===undefined?0:save.seed):newSeed());if(save&&Number.isFinite(save.time)&&save.time>=0&&save.time<DAYSEC*2)todOff=save.time-Date.now()/1000;else if(!save)todOff=DAYSEC*.5-(Date.now()/1000)%(DAYSEC*2);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];
   if(save)try{soloApplyWorld(save)}catch(e){console.error(e);return abortLoad('Your saved world could not be read.')}}
  loadSet('Loading player info','Inventory, skin and position...',.5);await sleep(200);if(!live())return;
  if(save)try{soloApplyPlayer(save)}catch(e){console.error(e)}

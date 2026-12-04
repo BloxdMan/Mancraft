@@ -1,0 +1,1 @@
+-- Player moderation schema migration.
