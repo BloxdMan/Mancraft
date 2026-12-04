@@ -48,9 +48,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #gear{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 14px);width:46px;height:46px;border:4px solid #5b6572;background:var(--panel);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #gear:hover{border-color:var(--ac)}
 #lob{z-index:5}
-#emailAuth{z-index:20}
-#emailAuth input[type=email],#emailAuth input[type=password]{width:100%;box-sizing:border-box;padding:9px;margin:6px 0;background:#0b0e12;border:1.5px solid #000;color:#fff;font:inherit}
-#emailAuth input:focus{outline:3px solid var(--ac)}
 .invrow{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;justify-content: center;}
 #craftw{display:flex;flex-direction:column;align-items:center;gap:6px}
 .cg{display:grid;gap:3px}
@@ -463,15 +460,10 @@ body.mainscr #vit,body.uioff #vit{display:none!important}
 <small>Change keys in Settings &rarr; Controls. Left click break &middot; Right click place / use &middot; 1&ndash;0 or wheel for hotbar &middot; B utilities &middot; /help for commands</small>
 </div></div>
 
-<div class="ov" id="main"><div id="auth"><div id="auth-actions"><a id="discord" href="https://discord.gg/z8fMXfEJZg" target="_blank" rel="noopener noreferrer" aria-label="Join our Discord" title="Join our Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 5.3a18 18 0 0 0-4.4-1.4l-.6 1.2a16 16 0 0 0-4.4 0l-.6-1.2a18 18 0 0 0-4.4 1.4C2 9.5 1.2 13.6 1.6 17.7a18 18 0 0 0 5.4 2.7l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 10.4 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.8-3.2-12.4ZM8.8 14.7c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Zm6.4 0c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Z"/></svg><span>Join</span></a><button id="sgi" disabled>Login</button><button id="sge" disabled>Email</button></div><small id="sgu"></small><small id="sgm"></small></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
+<div class="ov" id="main"><div id="auth"><div id="auth-actions"><a id="discord" href="https://discord.gg/z8fMXfEJZg" target="_blank" rel="noopener noreferrer" aria-label="Join our Discord" title="Join our Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 5.3a18 18 0 0 0-4.4-1.4l-.6 1.2a16 16 0 0 0-4.4 0l-.6-1.2a18 18 0 0 0-4.4 1.4C2 9.5 1.2 13.6 1.6 17.7a18 18 0 0 0 5.4 2.7l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 10.4 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.8-3.2-12.4ZM8.8 14.7c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Zm6.4 0c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Z"/></svg><span>Join</span></a><button id="sgi" disabled>Login</button></div><small id="sgu"></small><small id="sgm"></small></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
 <h1>MANCRAFT</h1>
 <div id="nmw"><input type="text" id="lobname" maxlength="12" placeholder="Your Nickname" autocomplete="off" spellcheck="false"></div>
 <div class="gms"><button class="gm" id="gm1">Open World</button><button class="gm" id="gm2">Survival</button></div></div>
-<div class="ov" id="emailAuth" style="display:none"><div class="p"><button class="xb" id="emailClose" aria-label="Close">&#10005;</button><h1>Email account</h1>
-<label>Email<input id="emailAddress" type="email" autocomplete="email" maxlength="254"></label>
-<label>Password<input id="emailPassword" type="password" autocomplete="current-password"></label>
-<div class="row"><button id="emailSignIn">Sign in</button><button class="t" id="emailSignUp">Create account</button></div>
-<button class="t" id="emailReset">Reset password</button><small id="emailMessage"></small></div></div>
 <div class="ov" id="lob" style="display:none"><div class="p"><button class="xb" id="xlob" aria-label="Close">&#10005;</button><h1 id="lobt">Open World</h1>
 <label id="lobsrvw" style="display:none">Server<input type="text" id="lobsrv" placeholder="wss://play.man-craft.workers.dev" autocomplete="off"></label>
 
@@ -516,10 +508,9 @@ const C = {
 const A={user:null,configured:!!(C&&C.apiKey&&C.projectId&&C.appId)};Object.defineProperty(window,'MCAuth',{value:A,writable:false,configurable:false});
 const BETA_LIMIT=50,emit=()=>window.dispatchEvent(new Event('mcauth')),G='https://www.gstatic.com/firebasejs/10.14.1/';
 if(A.configured){try{
- const[{initializeApp},{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut},{getFirestore,doc,getDoc,setDoc,runTransaction,serverTimestamp}]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+ const[{initializeApp},{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut},{getFirestore,doc,getDoc,setDoc,runTransaction,serverTimestamp}]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
  const app=initializeApp(C),au=getAuth(app),db=getFirestore(app),ref=k=>{const u=au.currentUser;if(!u)throw new Error('Not signed in');return doc(db,'players',u.uid,'saves',k)};
  A.signIn=()=>signInWithPopup(au,new GoogleAuthProvider());A.signOut=()=>signOut(au);A.token=()=>{const u=au.currentUser;if(!u)return Promise.reject(new Error('Not signed in'));return u.getIdToken()};
- A.emailSignIn=(email,password)=>signInWithEmailAndPassword(au,email,password);A.emailSignUp=(email,password)=>createUserWithEmailAndPassword(au,email,password);A.passwordReset=email=>sendPasswordResetEmail(au,email);
  A.load=async k=>{const d=await getDoc(ref(k));return d.exists()?d.data():null};A.save=(k,d)=>setDoc(ref(k),d);
  /* profile (capes + rank). First sign-in creates it; the first BETA_LIMIT accounts get the Beta Tester cape + [BT] rank. Counter and profile are written in ONE transaction. */
  A.profile=()=>{const u=au.currentUser;if(!u)return Promise.reject(new Error('Not signed in'));const pr=doc(db,'players',u.uid,'profile','main'),ct=doc(db,'meta','betaCounter');
@@ -1285,7 +1276,7 @@ function drawSkin(sel,cx){const c=cx||SKX,g=SKT.getContext('2d');c.clearRect(0,0
   c.drawImage(SKT,0,0)}}
 
 /* ---------- ranks (shown in chat as "[BT] Name: text" and on name tags). Add more here. ---------- */
-const RANKS={bt:{tag:'BT',col:'#ffaa00'},yt:{tag:'YouTuber',col:'#ff5555'},mod:{tag:'Mod',col:'#55ff88'},admin:{tag:'Admin',col:'#ff5555'},owner:{tag:'Owner',col:'#ffd83f'}};
+const RANKS={bt:{tag:'BT',col:'#ffaa00'},yt:{tag:'YouTuber',col:'#ff5555'}};
 let PROFILE={capes:[],rank:''},myCape='';
 function rankOf(m){return RANKS[m.rank]?m.rank:''}
 /* ---------- capes (single source of truth; order = textures/cape_atlas.png, one 64x32 Minecraft-layout cape per row, top to bottom) ---------- */
@@ -1796,20 +1787,8 @@ $('gm1').onclick=()=>{pend='open';$('lobt').textContent='Open World';lobOpen()};
 $('gm2').onclick=()=>{pend='peace';$('lobt').textContent='Survival';lobOpen()};
 $('xlob').onclick=()=>{$('lob').style.display='none'};$('xmenu').onclick=()=>$('play').click();$('xskn').onclick=()=>closeInv(true);$('xinv').onclick=()=>closeInv(true);
 function srvBase(){const f=$('lobsrv').value.trim();let b=f||MP_SERVER;if(!b){if(!/^https?:$/.test(location.protocol))return null;b=location.origin}b=b.replace(/\/+$/,'');return /^(https?|wss?):\/\//.test(b)?b:'https://'+b}
-async function registerPlayer(url,username){const A=window.MCAuth;if(!signed()||!A||!A.token)throw new Error('Sign in with Google or email to play multiplayer.');
- const endpoint=new URL(url);endpoint.protocol=endpoint.protocol=='wss:'?'https:':'http:';endpoint.pathname=endpoint.pathname.replace(/\/ws\/?$/,'')+'/api/player';endpoint.search='';endpoint.hash='';
- const token=await A.token(),r=await fetch(endpoint.href,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({username})});
- let data;try{data=await r.json()}catch(e){throw new Error('The server returned an invalid player registration response.')}
- if(!r.ok)throw new Error(data&&typeof data.error=='string'?data.error:'Could not register player name.');
- if(!data||typeof data.username!='string'||!data.username)throw new Error('The server returned an invalid player name.');
- return data.username}
-let launchPending=false;
-async function launch(lb){if(launchPending||!nameOk())return;let url=null;
+async function launch(lb){if(!nameOk())return;let url=null;
  if(lb){url=mpUrl(lb,pend);if(!url){$('lobmsg').textContent='Enter your server address (wss://...) to play online.';$('lobsrvw').style.display='block';return}}
- if(lb){launchPending=true;$('lobplay').disabled=true;$('lobgo').disabled=true;$('lobjoin').disabled=true;
-  try{$('lobname').value=await registerPlayer(url,cleanName($('lobname').value))}
-  catch(e){$('lobmsg').textContent=e&&e.message?e.message:'Could not register player name.';return}
-  finally{launchPending=false;$('lobplay').disabled=false;$('lobgo').disabled=false;$('lobjoin').disabled=!signed()}}
  lsSet('cc_name',cleanName($('lobname').value));if(signed()&&lb)lsSet('cc_lobby',lb);$('lobmsg').textContent='';$('lob').style.display='none';
  mpLeave();startGame(pend);beginGame(url,lb)}
 const isOffline=()=>!signed()||!navigator.onLine;
@@ -1826,7 +1805,7 @@ $('lobplay').onclick=async()=>{if(!nameOk())return;if(isOffline())return launch(
   if(!lb){msg.textContent='No lobby with players found - starting solo.';await sleep(900)}}
  launch(lb)};
 $('lobjoin').onclick=()=>{$('lobrow').style.display='flex';$('lobin').focus()};
-$('lobgo').onclick=()=>{if(!signed())return $('lobmsg').textContent='Sign in with Google or email to join a lobby.';const lb=$('lobin').value.trim();if(!lb)return $('lobmsg').textContent='Enter a lobby name or code.';if(!nameOk())return;launch(lb)};
+$('lobgo').onclick=()=>{if(!signed())return $('lobmsg').textContent='Sign in with Google to join a lobby.';const lb=$('lobin').value.trim();if(!lb)return $('lobmsg').textContent='Enter a lobby name or code.';if(!nameOk())return;launch(lb)};
 function startGame(m){mode=m;SOLO.on=false;EDITS.clear();MENU.on=false;MENU.tok++;wdirty=true;COWA.clear();COWT=0;sl();
  if(wdirty||ents.length){chunks.clear();for(const[,a]of meshes)rm(a);meshes.clear();queue.length=0;dc.clear();for(const e of ents){scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material)}ents.length=0;wdirty=false;dirty=true}
  inv.fill(null);armor.fill(null);if(m=='open')D.hotbar.forEach((id,i)=>inv[i]={id,n:999});
@@ -1922,37 +1901,11 @@ function soloApplyPlayer(s){const px=s.pos&&s.pos[0],py=s.pos&&s.pos[1],pz=s.pos
 setInterval(soloSave,30000);addEventListener('visibilitychange',()=>{if(document.hidden)soloSave()});
 setInterval(()=>mpInvFlush(),3000);
 const GOOGLE_ICON='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2l6.5 5C41.2 35.6 43.6 30.5 43.6 24.5z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.4-4.7l-6.5-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4l-6.7 5.2C9.2 39.6 16 44 24 44z"/><path fill="#FBBC05" d="M12.6 27.9a12 12 0 0 1 0-7.8l-6.7-5.2a20 20 0 0 0 0 18.2l6.7-5.2z"/><path fill="#EA4335" d="M24 11.7c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.7 29.5 4 24 4 16 4 9.2 8.4 5.9 14.9l6.7 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg>';
-function authUI(){const A=window.MCAuth,b=$('sgi'),eb=$('sge'),u=$('sgu');
- if(!A||!A.configured){b.disabled=true;eb.disabled=true;b.classList.remove('login');b.textContent='Google sign-in not set up';u.textContent='';return}
- b.disabled=false;eb.disabled=false;if(A.user){b.classList.remove('login');b.textContent='Sign out';u.textContent='Signed in as '+(A.user.displayName||A.user.email)+' - progress is saved';if(!$('lobname').value)$('lobname').value=cleanName((A.user.displayName||'').split(' ')[0])}
+function authUI(){const A=window.MCAuth,b=$('sgi'),u=$('sgu');
+ if(!A||!A.configured){b.disabled=true;b.classList.remove('login');b.textContent='Google sign-in not set up';u.textContent='';return}
+ b.disabled=false;if(A.user){b.classList.remove('login');b.textContent='Sign out';u.textContent='Signed in as '+(A.user.displayName||A.user.email)+' - progress is saved';if(!$('lobname').value)$('lobname').value=cleanName((A.user.displayName||'').split(' ')[0])}
  else{b.classList.add('login');b.innerHTML=GOOGLE_ICON+'<span>Login</span>';}}
 $('sgi').onclick=()=>{const A=window.MCAuth;$('sgm').textContent='';if(!A||!A.configured)return;(A.user?A.signOut():A.signIn()).catch(()=>{$('sgm').textContent='Sign-in failed'})};
-$('sge').onclick=()=>{const A=window.MCAuth;if(!A||!A.configured)return;$('emailMessage').textContent='';$('emailAddress').value=A.user&&A.user.email||'';$('emailPassword').value='';$('emailAuth').style.display='flex';$('emailAddress').focus()};
-$('emailClose').onclick=()=>{$('emailAuth').style.display='none'};
-$('emailAuth').onclick=e=>{if(e.target===$('emailAuth'))$('emailAuth').style.display='none'};
-function emailError(e){const c=e&&e.code||'';if(c=='auth/invalid-email')return'Enter a valid email address.';
- if(c=='auth/invalid-credential'||c=='auth/wrong-password'||c=='auth/user-not-found')return'Email or password is incorrect.';
- if(c=='auth/email-already-in-use')return'An account already uses this email.';
- if(c=='auth/weak-password')return'Password must be at least 6 characters.';
- if(c=='auth/too-many-requests')return'Too many attempts. Try again later.';
- if(c=='auth/network-request-failed')return'Network error. Check your connection and try again.';
- if(c=='auth/operation-not-allowed'||c=='auth/admin-restricted-operation')return'Enable Email/Password sign-in in Firebase Authentication settings.';
- return'Email account request failed.'}
-function emailFields(){const email=$('emailAddress').value.trim(),password=$('emailPassword').value;
- if(!email){$('emailMessage').textContent='Enter your email address.';return null}
- return{email,password}}
-$('emailSignIn').onclick=async()=>{const A=window.MCAuth,v=emailFields();if(!v)return;if(!v.password){$('emailMessage').textContent='Enter your password.';return}
- const b=$('emailSignIn');b.disabled=true;$('emailMessage').textContent='';
- try{await A.emailSignIn(v.email,v.password);$('emailPassword').value='';$('emailAuth').style.display='none';$('sgm').textContent=''}
- catch(e){$('emailMessage').textContent=emailError(e)}finally{b.disabled=false}};
-$('emailSignUp').onclick=async()=>{const A=window.MCAuth,v=emailFields();if(!v)return;if(v.password.length<6){$('emailMessage').textContent='Password must be at least 6 characters.';return}
- const b=$('emailSignUp');b.disabled=true;$('emailMessage').textContent='';
- try{await A.emailSignUp(v.email,v.password);$('emailPassword').value='';$('emailAuth').style.display='none';$('sgm').textContent='Account created. Choose your player name before joining online.'}
- catch(e){$('emailMessage').textContent=emailError(e)}finally{b.disabled=false}};
-$('emailReset').onclick=async()=>{const A=window.MCAuth,v=emailFields();if(!v)return;const b=$('emailReset');b.disabled=true;$('emailMessage').textContent='';
- try{await A.passwordReset(v.email);$('emailMessage').textContent='If an account exists for this address, a reset email has been sent.'}
- catch(e){$('emailMessage').textContent=e&&e.code=='auth/user-not-found'?'If an account exists for this address, a reset email has been sent.':emailError(e)}finally{b.disabled=false}};
-$('emailPassword').onkeydown=e=>{if(e.key=='Enter')$('emailSignIn').click()};
 addEventListener('mcauth',authUI);authUI();
 
 /* ---------- keep running in a background tab (rendering pauses, the player and networking do not) ---------- */
@@ -2162,9 +2115,7 @@ const CLOSE={
  4001:['Lobby is full',0],
  4002:['That name is already taken in this lobby. Go back and pick another.',0],
  4003:['Invalid name.',0],
- 4005:['Sign in with Google or email to play multiplayer',0],
- 4006:['Register your player name before joining online',0],
- 4007:['You are banned from this lobby',1],
+ 4005:['Sign in with Google to play multiplayer',0],
  4010:['Disconnected: suspicious movement',1],
  4012:['Kicked: the server could not verify your inventory',1],
  4013:['The game was updated. Reload this page (Ctrl+Shift+R) and join again.',0],

@@ -8,8 +8,7 @@ const MAX=20,NEAR=8,SAFE_CH=1,RESET_MS=5*864e5,NAME=/^[A-Za-z_]{1,12}$/,JWK='htt
 const REACH=12; // block reach (blocks)
 const LIM={p:[20,30],b:[25,50],need:[5,10],inv:[6,12],ch:[6,12],sk:[.5,3],tpr:[1,2],tpa:[2,4],bs:[12,20],brk:[12,24],hit:[2.6,4],eat:[1.2,2],sd:[4,8],respawn:[1,2],mobs:[8,16],mh:[2.6,4],dreq:[1,3],ds:[8,16],pick:[4,8]}; // per message type: [refill per second, burst]
 function bucket(c,k,rate,burst){const n=Date.now(),b=c.bk||(c.bk={}),s=b[k]||(b[k]={t:n,v:burst});s.v=Math.min(burst,s.v+(n-s.t)*rate/1000);s.t=n;if(s.v<1)return false;s.v--;return true}
-const RANKS=['player','bt','yt','mod','admin','owner'],STAFF=new Set(['mod','admin','owner']),STAFF_LEVEL={mod:1,admin:2,owner:3},CAPES=['beta','discord']; // Client displays non-player ranks and CAPES.
-const canModerate=(actor,target)=>actor=='owner'||(STAFF_LEVEL[actor]||0)>(STAFF_LEVEL[target]||0);
+const CAPES=['beta','discord'];
 async function loadProfile(uid,tok,env){try{
   const r=await fetch('https://firestore.googleapis.com/v1/projects/'+env.FIREBASE_PROJECT_ID+'/databases/(default)/documents/players/'+uid+'/profile/main',{headers:{Authorization:'Bearer '+tok}});
   if(!r.ok)return{rank:'',capes:[]};const f=(await r.json()).fields||{};
@@ -25,38 +24,6 @@ async function verify(tok,env){try{
   const k=(await(await fetch(JWK,{cf:{cacheTtl:3600}})).json()).keys.find(x=>x.kid==hd.kid);if(!k)return null;
   const key=await crypto.subtle.importKey('jwk',k,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
   return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,u8(sg),new TextEncoder().encode(h+'.'+p))?pl.sub:null}catch(e){return null}}
-async function createPlayer(env,{uid,username}){
-  const cleanName=typeof username=='string'?username.trim():'';
-  if(typeof uid!='string'||!uid||!NAME.test(cleanName))return{error:'Username must be 1-12 letters or underscores.',status:400};
-  const existing=await env.DB.prepare('SELECT firebase_uid, username FROM players WHERE firebase_uid = ?').bind(uid).first();
-  if(existing)return{id:existing.firebase_uid,username:existing.username,status:200};
-  try{
-    await env.DB.prepare('INSERT INTO players (firebase_uid, username, created_at) VALUES (?, ?, ?)').bind(uid,cleanName,Date.now()).run();
-    return{id:uid,username:cleanName,status:201};
-  }catch(err){
-    const byUid=await env.DB.prepare('SELECT firebase_uid, username FROM players WHERE firebase_uid = ?').bind(uid).first();
-    if(byUid)return{id:byUid.firebase_uid,username:byUid.username,status:200};
-    const byName=await env.DB.prepare('SELECT firebase_uid FROM players WHERE username = ? COLLATE NOCASE').bind(cleanName).first();
-    if(byName)return{error:'Username already taken',status:409};
-    throw err;
-  }}
-async function pushMod(env,q){
-  try{
-    const r=await env.REG.get(env.REG.idFromName('main')).fetch('https://registry/names');
-    if(!r.ok)throw new Error('Registry returned '+r.status);
-    const data=await r.json();if(!Array.isArray(data.names))throw new Error('Registry returned invalid lobby names');
-    let updated=0,failed=0;
-    await Promise.all(data.names.map(async name=>{
-      try{
-        const response=await env.LOBBY.get(env.LOBBY.idFromName(name)).fetch('https://lobby/mod?'+q.toString());
-        if(!response.ok)throw new Error('Lobby returned '+response.status);
-        const result=await response.json();if(Number.isFinite(result.updated))updated+=result.updated;
-      }catch(e){failed++;console.error('[mod] lobby push failed',name,e)}
-    }));
-    return{updated,failed};
-  }catch(e){console.error('[mod] push failed',e);return{updated:0,failed:1}}
-}
-const apiJson=(body,status)=>new Response(JSON.stringify(body),{status,headers:{...CORS,'Content-Type':'application/json','Cache-Control':'no-store'}});
 const okSkin=s=>s&&((Number.isInteger(s.p)&&s.p>=0&&s.p<100)||(typeof s.u=='string'&&s.u.startsWith('data:image/png;base64,')&&s.u.length<60000))?(s.u?{u:s.u}:{p:s.p}):null;
 const okInv=a=>Array.isArray(a)&&a.length==46?a.map(v=>Array.isArray(v)&&Number.isInteger(v[0])&&v[0]>0&&v[0]<1000&&Number.isInteger(v[1])&&v[1]>0?[v[0],Math.min(v[1],999)]:0):null;
 const pub=o=>({id:o.id,name:o.name,skin:o.skin,x:o.x,y:o.y,z:o.z,yaw:o.yaw,pitch:o.pitch,h:o.h,c:o.c,k:o.kills||0,rank:o.rank||'',cape:o.cape||''});
@@ -64,136 +31,10 @@ const okChest=a=>Array.isArray(a)&&a.length==36?a.map(v=>v&&Number.isInteger(v.i
 const colKey=k=>{const p=k.split(',');return(Number(p[0])>>5)+','+(Number(p[2])>>5)};
 
 export default{async fetch(req,env){const u=new URL(req.url);
-  if(req.method=='OPTIONS'&&(u.pathname=='/lobbies'||u.pathname=='/ws'||u.pathname=='/api/player'||u.pathname=='/api/modlog'||u.pathname.startsWith('/api/players')))return new Response(null,{headers:CORS});
-  if(u.pathname=='/api/player'){
-    if(req.method!='POST')return apiJson({error:'Method not allowed'},405);
-    const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
-    if(!uid)return apiJson({error:'Sign in to register a player name'},401);
-    const len=Number(req.headers.get('Content-Length')||0);if(len>2048)return apiJson({error:'Request is too large'},413);
-    let body;try{const raw=await req.text();if(raw.length>2048)return apiJson({error:'Request is too large'},413);body=JSON.parse(raw)}catch(e){return apiJson({error:'Invalid JSON body'},400)}
-    try{const result=await createPlayer(env,{uid,username:body&&body.username});return apiJson(result,result.status)}
-    catch(e){console.error('[players] registration failed',e);return apiJson({error:'Could not register player name'},500)}
-  }
+  if(req.method=='OPTIONS'&&(u.pathname=='/lobbies'||u.pathname=='/ws'))return new Response(null,{headers:CORS});
   if(u.pathname=='/lobbies'){const mode=u.searchParams.get('mode')=='peace'?'peace':'open';
     const r=await env.REG.get(env.REG.idFromName('main')).fetch('https://registry/list?mode='+mode);
     return new Response(r.body,{headers:{...CORS,'content-type':'application/json'}})}
-  if(u.pathname=='/api/modlog'){
-    if(req.method!='GET')return apiJson({error:'Method not allowed'},405);
-    const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
-    if(!uid)return apiJson({error:'Sign in first'},401);
-    try{
-      const me=await env.DB.prepare('SELECT rank FROM players WHERE firebase_uid = ?').bind(uid).first();
-      if(!me||!STAFF.has(me.rank))return apiJson({error:'Not allowed'},403);
-      const requestedLimit=Number(u.searchParams.get('limit'))||50;
-      const limit=Math.min(Math.max(Math.floor(requestedLimit),1),200);
-      const player=u.searchParams.get('player');
-      const sql='SELECT m.*, p.username FROM moderation_log m LEFT JOIN players p ON p.firebase_uid = m.player_uid'+
-        (player?' WHERE p.username = ? COLLATE NOCASE':'')+' ORDER BY m.created_at DESC LIMIT ?';
-      const stmt=env.DB.prepare(sql);
-      const {results}=await (player?stmt.bind(player,limit):stmt.bind(limit)).all();
-      return apiJson({entries:results},200);
-    }catch(e){console.error('[moderation] log failed',e);return apiJson({error:'Could not read the log'},500)}
-  }
-  if(u.pathname.startsWith('/api/players')){
-    const seg=u.pathname.split('/').filter(Boolean),now=Date.now();
-    const COLS='firebase_uid, username, rank, is_banned, banned_until, is_muted, muted_until, created_at';
-    if(req.method=='GET'&&seg.length==2){
-      const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
-      if(!uid)return apiJson({error:'Sign in first'},401);
-      try{
-        const me=await env.DB.prepare('SELECT username, rank FROM players WHERE firebase_uid = ?').bind(uid).first();
-        if(!me||!STAFF.has(me.rank))return apiJson({error:'Not allowed'},403);
-        const q=(u.searchParams.get('q')||'').trim().replace(/[%_]/g,'');
-        const pageParam=u.searchParams.get('page');
-        if(!q&&pageParam===null)return apiJson({uid,username:me.username,rank:me.rank||'player'},200);
-        const per=Math.min(Math.max(Math.floor(Number(u.searchParams.get('per'))||25),1),100);
-        const page=Math.min(Math.max(Math.floor(Number(pageParam)||1),1),Math.floor(Number.MAX_SAFE_INTEGER/per));
-        const offset=(page-1)*per;
-        const where=q?' WHERE username LIKE ?':'',args=q?[q+'%']:[];
-        const [rows,total]=await env.DB.batch([
-          env.DB.prepare('SELECT '+COLS+' FROM players'+where+' ORDER BY created_at DESC LIMIT ? OFFSET ?').bind(...args,per,offset),
-          env.DB.prepare('SELECT COUNT(*) AS n FROM players'+where).bind(...args)
-        ]);
-        const list=(rows.results||[]).map(p=>({...p,
-          banned:p.is_banned===1&&(p.banned_until===null||p.banned_until>now),
-          muted:p.is_muted===1&&(p.muted_until===null||p.muted_until>now)}));
-        return apiJson({players:list,page,per,total:(total.results&&total.results[0]&&total.results[0].n)||0},200);
-      }catch(e){console.error('[moderation] list failed',e);return apiJson({error:'Could not list players'},500)}
-    }
-    if(req.method=='GET'&&seg.length==3){
-      const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
-      if(!uid)return apiJson({error:'Sign in first'},401);
-      let target;try{target=decodeURIComponent(seg[2])}catch(e){return apiJson({error:'Invalid player name'},400)}
-      try{
-        const me=await env.DB.prepare('SELECT rank FROM players WHERE firebase_uid = ?').bind(uid).first();
-        if(!me||!STAFF.has(me.rank))return apiJson({error:'Not allowed'},403);
-        const p=await env.DB.prepare('SELECT '+COLS+' FROM players WHERE username = ? COLLATE NOCASE').bind(target).first();
-        if(!p)return apiJson({error:'No such player'},404);
-        return apiJson({id:p.firebase_uid,username:p.username,rank:p.rank||'player',
-          banned:p.is_banned===1&&(p.banned_until===null||p.banned_until>now),
-          muted:p.is_muted===1&&(p.muted_until===null||p.muted_until>now)},200);
-      }catch(e){console.error('[moderation] player lookup failed',e);return apiJson({error:'Could not look up player'},500)}
-    }
-    if(req.method=='POST'&&seg.length==4){
-      const auth=/^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization')||''),uid=auth?await verify(auth[1],env):null;
-      if(!uid)return apiJson({error:'Sign in first'},401);
-      const action=seg[3];
-      if(!['ban','unban','mute','unmute','rank'].includes(action))return apiJson({error:'Unknown action'},404);
-      const len=Number(req.headers.get('Content-Length')||0);if(len>1024)return apiJson({error:'Request is too large'},413);
-      let raw,body;
-      try{raw=await req.text();if(raw.length>1024)return apiJson({error:'Request is too large'},413);body=raw?JSON.parse(raw):{}}
-      catch(e){return apiJson({error:'Invalid JSON body'},400)}
-      if(!body||typeof body!='object'||Array.isArray(body))return apiJson({error:'Expected a JSON object'},400);
-      let target;try{target=decodeURIComponent(seg[2])}catch(e){return apiJson({error:'Invalid player name'},400)}
-      const reason=typeof body.reason=='string'?body.reason.replace(/[\u0000-\u001f]/g,'').trim().slice(0,200)||null:null;
-      let requestedUntil=null;
-      if(body.until!==undefined&&body.until!==null){
-        if(!Number.isSafeInteger(body.until)||body.until<=now)return apiJson({error:'Expiration must be a future timestamp in milliseconds'},400);
-        requestedUntil=body.until;
-      }
-      try{
-        const me=await env.DB.prepare('SELECT rank FROM players WHERE firebase_uid = ?').bind(uid).first();
-        if(!me||!STAFF.has(me.rank))return apiJson({error:'Not allowed'},403);
-        const t=await env.DB.prepare('SELECT firebase_uid, username, rank FROM players WHERE firebase_uid = ? OR username = ? COLLATE NOCASE').bind(target,target).first();
-        if(!t)return apiJson({error:'No such player'},404);
-        if(t.firebase_uid===uid)return apiJson({error:'You cannot moderate yourself'},400);
-        if(!canModerate(me.rank,t.rank))return apiJson({error:'Your rank cannot moderate this player'},403);
-        let sql,args,until=null,oldRank=null,newRank=null;
-        if(action=='rank'){
-          const rank=String(body.rank||'');
-          if(!RANKS.includes(rank))return apiJson({error:'Unknown rank'},400);
-          if(me.rank=='mod')return apiJson({error:'Moderators cannot change ranks'},403);
-          if(STAFF_LEVEL[rank]&&me.rank!='owner'&&STAFF_LEVEL[rank]>=(STAFF_LEVEL[me.rank]||0))
-            return apiJson({error:'You cannot grant this rank'},403);
-          oldRank=t.rank||'player';newRank=rank;
-          sql='UPDATE players SET rank = ? WHERE firebase_uid = ?';args=[rank,t.firebase_uid];
-        }else if(action=='ban'||action=='mute'){
-          until=requestedUntil;
-          const col=action=='ban'?'is_banned':'is_muted',rc=action=='ban'?'ban_reason':'mute_reason',uc=action=='ban'?'banned_until':'muted_until';
-          sql=`UPDATE players SET ${col} = 1, ${rc} = ?, ${uc} = ? WHERE firebase_uid = ?`;args=[reason,until,t.firebase_uid];
-        }else{
-          const col=action=='unban'?'is_banned':'is_muted',rc=action=='unban'?'ban_reason':'mute_reason',uc=action=='unban'?'banned_until':'muted_until';
-          sql=`UPDATE players SET ${col} = 0, ${rc} = NULL, ${uc} = NULL WHERE firebase_uid = ?`;args=[t.firebase_uid];
-        }
-        await env.DB.batch([
-          env.DB.prepare(sql).bind(...args),
-          env.DB.prepare('INSERT INTO moderation_log (id, player_uid, action, reason, actor_uid, expires_at, old_rank, new_rank, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-            .bind(crypto.randomUUID(),t.firebase_uid,action,reason,uid,until,oldRank,newRank,now)
-        ]);
-        let live={updated:0,failed:0};
-        if(action!='unban'){
-          const q=new URLSearchParams({uid:t.firebase_uid});
-          if(action=='ban')q.set('ban','1');
-          else if(action=='mute'){q.set('mute','1');if(until!==null)q.set('until',String(until))}
-          else if(action=='unmute')q.set('mute','0');
-          else if(action=='rank')q.set('rank',String(body.rank));
-          live=await pushMod(env,q);
-        }
-        return apiJson({ok:true,action,player:t.username,live},200);
-      }catch(e){console.error('[moderation] action failed',e);return apiJson({error:'Moderation action failed'},500)}
-    }
-    return apiJson({error:'Not found'},404);
-  }
   if(u.pathname=='/ws'){
     const lobby=(u.searchParams.get('lobby')||'').slice(0,32);
     if(req.headers.get('Upgrade')!='websocket')return new Response('WebSocket upgrade required',{status:426,headers:CORS});
@@ -207,7 +48,6 @@ export class Registry{
   constructor(){this.m=new Map()}
   async fetch(req){const u=new URL(req.url),now=Date.now();
     if(u.pathname=='/report'){const j=await req.json(),k=j.mode+':'+j.name;if(j.count>0)this.m.set(k,{name:j.name,mode:j.mode,count:j.count,t:now});else this.m.delete(k);return new Response('ok')}
-    if(u.pathname=='/names'){const out=[];for(const[k,v]of this.m){if(now-v.t>150000){this.m.delete(k);continue}out.push(k)}return Response.json({names:out})}
     const mode=u.searchParams.get('mode'),L=[];
     for(const[k,v]of this.m){if(now-v.t>150000){this.m.delete(k);continue}if(v.mode==mode)L.push({name:v.name,count:v.count})}
     return Response.json({max:MAX,lobbies:L})}}
@@ -427,19 +267,6 @@ export class Lobby{
   async saveP(c){if(!c.uid||!c.live||!c.profileDirty)return;const version=c.profileVersion||0;
     await this.st.storage.put('u:'+c.uid,{x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,inv:c.inv,ar:c.ar,skin:c.skin});
     if((c.profileVersion||0)===version)c.profileDirty=false}
-  modRequest(u){
-    const uid=u.searchParams.get('uid'),ban=u.searchParams.get('ban'),mute=u.searchParams.get('mute'),muteUntil=u.searchParams.get('until'),rank=u.searchParams.get('rank');
-    if(!uid)return Response.json({error:'Missing player UID'},{status:400});
-    let updated=0;
-    for(const c of [...this.S.values(),...this.P.values()]){
-      if(c.uid!==uid)continue;
-      updated++;
-      if(ban=='1'){this.send(c,{t:'sys',m:'You were banned.'});try{c.ws.close(4007,'banned')}catch(e){console.warn('[mod] could not close banned player socket',e)}continue}
-      if(mute!=null){c.muted=mute=='1';c.mutedUntil=c.muted&&muteUntil!==null?Number(muteUntil):null}
-      if(rank!=null&&RANKS.includes(rank)&&rank!==c.rank){c.rank=rank;this.all({t:'sys',m:c.name+' is now '+rank})}
-    }
-    return Response.json({updated});
-  }
   send(c,o){try{c.ws.send(JSON.stringify(o))}catch(e){}}
   all(o,except){for(const c of this.S.values())if(c!==except&&c.live)this.send(c,o)}
   arIds(c){return(c.ar||zeroAr()).map(s=>s?s[0]:0)}
@@ -526,7 +353,7 @@ export class Lobby{
     for(let x=fx-2;x<=fx+2;x++)for(let z=fz-2;z<=fz+2;z++)for(let y=fy-1;y<=fy;y++)
       if(this.W.get(x,y,z)==1&&this.W.get(x,y+1,z)==0&&this.W.get(x,y+2,z)==0)return true;return false}
 
-  async fetch(req){await this.ready;const u=new URL(req.url);if(u.pathname=='/mod')return this.modRequest(u);
+  async fetch(req){await this.ready;const u=new URL(req.url);
     this.info={name:(u.searchParams.get('lobby')||'').slice(0,32),mode:u.searchParams.get('mode')=='peace'?'peace':'open'};
     this.D=await getData(this.env,u.origin);
     const[a,b]=Object.values(new WebSocketPair());b.accept();
@@ -542,18 +369,13 @@ export class Lobby{
     if(c.busy)return;c.busy=true;
     if(m.v!==5)return c.ws.close(4013,'update'); // old page: needs the new index.html
     c.uid=m.tok?await verify(m.tok,this.env):null;if(!c.uid)return c.ws.close(4005,'signin');
-    let player;try{player=await this.env.DB.prepare('SELECT username, rank, is_banned, banned_until, is_muted, muted_until FROM players WHERE firebase_uid = ?').bind(c.uid).first()}
-    catch(e){console.error('[players] lookup failed',e);return c.ws.close(1011,'database')}
-    if(!player||!NAME.test(player.username||''))return c.ws.close(4006,'register');
-    {const now=Date.now();
-      if(player.is_banned===1&&(player.banned_until===null||player.banned_until>now))return c.ws.close(4007,'banned');
-      c.muted=player.is_muted===1&&(player.muted_until===null||player.muted_until>now);c.mutedUntil=player.muted_until}
-    c.name=player.username;
+    c.name=typeof m.name=='string'?m.name:'';
+    if(!NAME.test(c.name))return c.ws.close(4003,'name');
     await this.maybeReset();
     if(this.S.size+this.P.size>=MAX)return c.ws.close(4001,'full');
     for(const o of [...this.S.values(),...this.P.values()])if(o.name.toLowerCase()==c.name.toLowerCase())return c.ws.close(4002,'taken');
     c.skin=okSkin(m.skin)||{p:0};
-    {const pr=await loadProfile(c.uid,m.tok,this.env);c.rank=(player.rank&&player.rank!=='player')?player.rank:(pr.rank||'player');c.capes=pr.capes;c.cape=okCape(c,m.cape)}
+    {const pr=await loadProfile(c.uid,m.tok,this.env);c.rank=pr.rank||'player';c.capes=pr.capes;c.cape=okCape(c,m.cape)}
     c.me=true;this.P.set(c.id,c);
     const s=await this.st.storage.get('u:'+c.uid);let me=null,validProfilePos=false;
     const start=this.spawnPosition();Object.assign(c,start);
@@ -598,8 +420,7 @@ export class Lobby{
     case'tpr':this.onTpr(c,m);break;
     case'tpa':this.onTpa(c,m);break;
     case'c':{const t=String(m.m||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120),n=Date.now();if(!t||n-c.last<1500)return;c.last=n;
-      if(c.muted&&(c.mutedUntil===null||c.mutedUntil>n)){this.send(c,{t:'sys',m:'You are muted.'});break}
-      c.muted=false;c.mutedUntil=null;this.all({t:'c',id:c.id,name:c.name,m:t,rank:c.rank||''});break}
+      this.all({t:'c',id:c.id,name:c.name,m:t,rank:c.rank||''});break}
     }}
 
   onInv(c,m){const a=okInv(m.a);if(!a)return;const ar=m.ar===undefined?(c.ar||zeroAr()):okAr(m.ar);

@@ -18,12 +18,6 @@ class_name = "Lobby"
 name = "REG"
 class_name = "Registry"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "mancraft-database"
-database_id = "fbad7ca3-1b36-45e0-b442-59e04d51d816"
-migrations_dir = "migrations"
-
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Lobby"]
