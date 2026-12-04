@@ -2134,7 +2134,7 @@ cv.addEventListener('touchmove',e=>{if(!TOUCH)return;e.preventDefault();for(cons
 const lend=e=>{if(!TOUCH)return;e.preventDefault();for(const t of e.changedTouches)if(t.identifier==LK.id){clearTimeout(LK.to);if(LK.hold)window.dispatchEvent(new MouseEvent('mouseup',{button:0}));else if(LK.mv<12&&performance.now()-LK.t<350&&locked){window.dispatchEvent(new MouseEvent('mousedown',{button:2}));window.dispatchEvent(new MouseEvent('mouseup',{button:2}))}LK.id=null;TAPDIR=null}};
 cv.addEventListener('touchend',lend,pd);cv.addEventListener('touchcancel',lend,pd);
 /* ---------- multiplayer (Cloudflare Worker + Durable Object) ---------- */
-const MP_SERVER='';
+const MP_SERVER='https://play.man-craft.workers.dev';
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 $('lobname').value=cleanName(lsGet('cc_name'));
 const needSrv=()=>!MP_SERVER&&!/^https?:$/.test(location.protocol);
