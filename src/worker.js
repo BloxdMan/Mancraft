@@ -5,6 +5,7 @@
 // - Per-lobby world seed; on join only NEARBY world edits are sent, the rest is sent per chunk column on request ("need")
 // - /lobbies?mode=open|peace lists lobbies with players (used by the Play button)
 const MAX=20,NEAR=8,SAFE_CH=1,RESET_MS=5*864e5,NAME=/^[A-Za-z_]{1,12}$/,JWK='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const WL=85;
 const REACH=12; // block reach (blocks)
 const LIM={p:[20,30],b:[25,50],need:[5,10],inv:[6,12],ch:[6,12],sk:[.5,3],tpr:[1,2],tpa:[2,4],bs:[12,20],brk:[12,24],hit:[2.6,4],eat:[1.2,2],sd:[4,8],respawn:[1,2],mobs:[8,16],mh:[2.6,4],dreq:[1,3],ds:[8,16],pick:[4,8]}; // per message type: [refill per second, burst]
 function bucket(c,k,rate,burst){const n=Date.now(),b=c.bk||(c.bk={}),s=b[k]||(b[k]={t:n,v:burst});s.v=Math.min(burst,s.v+(n-s.t)*rate/1000);s.t=n;if(s.v<1)return false;s.v--;return true}
@@ -73,7 +74,7 @@ function mouthOf(cx,cz){const k=cx+','+cz;if(MC.has(k))return MC.get(k);let m=nu
    if(best>=10)m={x,z,y:h,dx:bd[0],dz:bd[1],len:56+Math.floor(h2(cx,cz,144)*34),r:3+h2(cx,cz,145)*.7}}}
  MC.set(k,m);return m}
 function flw(wx,wz,bd){if(lavaCol(wx,wz,bd))return 0;const r=h2(wx,wz,5),pl=bd==0||bd==8,f=vn(wx/9,wz/9,7)>.6?(pl?.04:.015):(pl?.008:.003);return r<.14?9:r<.14+f?FLW[(h2(wz,wx,6)*FLW.length)|0]:((bd==1||bd==6||bd==7)&&r>.985?54:0)}
-const BIO_CHERRY=.62,BIO_BIRCH=.38,BIO_AUTUMN=.59,OFF=50,WL=85,W0=35,BN=['Plains','Forest','Snowy','Desert','Pine','GrassField','Birch','Autumn','Cherry'];
+const BIO_CHERRY=.62,BIO_BIRCH=.38,BIO_AUTUMN=.59,OFF=50,W0=35,BN=['Plains','Forest','Snowy','Desert','Pine','GrassField','Birch','Autumn','Cherry'];
 let SEEDX=0;
 const h2=(x,z,s)=>{let n=Math.imul(x,374761393)^Math.imul(z,668265263)^Math.imul(s,1274126177);if(SEEDX){n=Math.imul(n^SEEDX,2246822519);n^=n>>>15}n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
 /* value noise with a small direct-mapped cache of lattice corners (neighbouring samples almost always fall in the same cell) - same results as before, far fewer hashes */
