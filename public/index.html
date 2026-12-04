@@ -252,7 +252,7 @@ body.touch{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .card input[type=text]{width:calc(100% - 24px);box-sizing:border-box;margin-top:0;margin-bottom:0}
 .p .card>button{width:calc(100% - 24px)}
 #stoast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:18;font:900 clamp(18px,4vw,30px) ui-monospace,Menlo,Consolas,monospace;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #00000055;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
-#stoast.show{opacity:1}
+#stoast.show{opacity:1}body.uioff #stoast{display:none}
 .hbb{display:flex;align-items:center;justify-content:center;font-size:calc(var(--hs,44px)*.5);line-height:1;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
 .hbb:active{background:rgba(255,255,255,.2)}
 body.touch #ch{display:none!important}
@@ -386,7 +386,7 @@ body.mobile #cur{width:22px;height:22px}
 body.surv #vit{display:flex}
 .armrow{margin:2px 0 8px}.armh{font:700 13px/16px ui-monospace,Menlo,Consolas,monospace;color:#cfd8e3}.armh span{opacity:.75;margin-left:6px}
 #arm{display:flex;gap:3px;margin:6px 0}.s.as::before{content:attr(data-ph);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 9px ui-monospace,monospace;color:#fff;opacity:.28;pointer-events:none;letter-spacing:-.5px}
-.s.as:has(.ic)::before{display:none}
+.s.as:has(.ic)::before{display:none}.vb.ar{flex:0 0 84px}.vb.ar i{background:#6f8aa6}
 body.surv #bn{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 #palq{width:100%;box-sizing:border-box;margin:6px 0;padding:6px 8px;background:rgba(0,0,0,.45);border:2px solid #111;color:#fff;font:inherit;outline:none}#palq:focus{border-color:#8a8a8a}
 
@@ -403,7 +403,7 @@ body.mainscr #vit,body.uioff #vit{display:none!important}
 </style></head><body class="mainscr uioff"><div id="splash"><div class="sw"><span style="--i:0">M</span><span style="--i:1">a</span><span style="--i:2">n</span><span style="--i:3">C</span><span style="--i:4">r</span><span style="--i:5">a</span><span style="--i:6">f</span><span style="--i:7">t</span></div><div class="sb"><i></i></div></div>
 <canvas id="c"></canvas><div id="uw"></div><div id="ch"></div>
 <div id="tl"><div id="mon"><div class="mon" id="mgm"></div><div class="mon" id="mfp"></div><div class="mon" id="mpo"></div><div class="mon" id="mck"></div></div><div id="chl"></div><input id="chi" type="text" maxlength="120" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Message or /command"><div id="hud"><div id="h3"></div></div></div>
-<div id="bn"></div><div id="mps"></div><div id="scoreboard"></div><div id="vit"><div class="vb hp"><i></i><span>100/100</span></div><div class="vb hg"><i></i><span>100/100</span></div></div><div id="hb"></div>
+<div id="bn"></div><div id="mps"></div><div id="scoreboard"></div><div id="vit"><div class="vb hp"><i></i><span>100/100</span></div><div class="vb hg"><i></i><span>100/100</span></div><div class="vb ar" style="display:none"><i></i><span>AR 0</span></div></div><div id="hb"></div>
 <div id="tpt" style="display:none"><b id="tptn"></b> wants to teleport to you. <button id="tpy">Accept (Y)</button><button id="tpx">Deny (X)</button></div>
 <div id="mob"><div id="joy"><div id="knob"></div></div><button class="mb" id="mjp" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 4 4 13h5v7h6v-7h5z" fill="#fff" stroke="#222" stroke-width="1.4" stroke-linejoin="round"/></svg></button><button class="mb" id="mcr" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M12 20 4 11h5V4h6v7h5z" fill="#fff" stroke="#222" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
 <div class="s hbb" id="mut" aria-label="Utilities"></div><div class="s hbb" id="minv" aria-label="Inventory"><svg viewBox="0 0 24 24"><path d="M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v10H3z" fill="#b9792b" stroke="#222" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 12.5h18" stroke="#222" stroke-width="1.4"/><rect x="10" y="11" width="4" height="4.2" fill="#fff" stroke="#222" stroke-width="1.2"/></svg></div>
@@ -1192,7 +1192,7 @@ function setB0(x,y,z,b){if(y<0||y>191)return;{const ar=chunk(x>>5,y>>5,z>>5),ix=
     not only the ones next to the edited block. They are queued (dc) and rebuilt a few per frame instead of all at once. */
  if(!MENU.on)for(let a=(x-SR)>>5;a<=(x+SR)>>5;a++)for(let b=(y-SR)>>5;b<=(y+SR)>>5;b++){if(b<0||b>5)continue;for(let e=(z-SR)>>5;e<=(z+SR)>>5;e++){const k=a+','+b+','+e;if(!seen.has(k)&&meshes.has(k))dc.add(k)}}}
 
-let SRVAPPLY=false;const EDITS=new Map(),MP={have:new Set(),want:[],name:'',lastInv:'',ws:null,url:'',lobby:'',players:new Map(),id:0,mobOwner:0,mobSeq:0,mobNetT:0,dropNetT:0,tries:0,ready:false,joined:false,status:'',last:'',lt:0,rt:0,tp:0};
+let SRVAPPLY=false;const EDITS=new Map(),MP={have:new Set(),want:[],name:'',lastInv:'',ws:null,url:'',lobby:'',players:new Map(),id:0,tries:0,ready:false,joined:false,status:'',last:'',lt:0,rt:0};
 const NB6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 function lavaCheck(x,y,z){const b=getB(x,y,z);if(b==88){for(const n of NB6)if(getB(x+n[0],y+n[1],z+n[2])==14){setB(x,y,z,127);return}}else if(b==14)for(const n of NB6){const a=x+n[0],c=y+n[1],d=z+n[2];if(getB(a,c,d)==88)setB(a,c,d,127)}}
 function setB(x,y,z,b){setB0(x,y,z,b);if(b==14||b==88)lavaCheck(x,y,z);if(MP.ws&&!SRVAPPLY&&y>=0&&y<=191)mpSendBlock(x,y,z,b);if(!MP.url&&y>=0&&y<=191){const k=x+','+y+','+z,d=DOORS.get(k);EDITS.set(k,d===undefined?[b]:[b,d])}}
@@ -1278,7 +1278,7 @@ function drawSkin(sel,cx){const c=cx||SKX,g=SKT.getContext('2d');c.clearRect(0,0
 /* ---------- ranks (shown in chat as "[BT] Name: text" and on name tags). Add more here. ---------- */
 const RANKS={bt:{tag:'BT',col:'#ffaa00'},yt:{tag:'YouTuber',col:'#ff5555'}};
 let PROFILE={capes:[],rank:''},myCape='';
-function rankOf(m){return RANKS[m.rank]?m.rank:''}
+function rankOf(m){if(m.rank&&RANKS[m.rank])return m.rank;if(m.name===MP.name&&RANKS[PROFILE.rank])return PROFILE.rank;for(const q of MP.players.values())if(q.name===m.name)return q.rank||'';return ''}
 /* ---------- capes (single source of truth; order = textures/cape_atlas.png, one 64x32 Minecraft-layout cape per row, top to bottom) ---------- */
 const CAPES=[{id:'beta',n:'Beta Tester',a:'#e8731a',b:'#f59a3c',d:'#a8480c'},{id:'discord',n:'Discord Member',a:'#26292e',b:'#5a606b',d:'#14161a'}];
 const CAPE_EMB={beta:['1110','1001','1110','1001','1001','1110'],discord:['011110','111111','101101','111111','011110','001000']};
@@ -1648,36 +1648,25 @@ function act(btn){if(aimBehind())return;if(!(btn==2&&FOODNOW()))swing=1;
  else if(k=='plant'){if(!SOLID[getB(x,y-1,z)])return;if(TOPOF[id]){if(getB(x,y+1,z))return;setB(x,y+1,z,TOPOF[id])}}
  else if(SOLID[id]&&pos[0]+.3>x&&pos[0]-.3<x+1&&pos[1]+PH>y&&pos[1]<y+1&&pos[2]+.3>z&&pos[2]-.3<z+1)return;
  if(id==47||id==30){const lx=-Math.sin(yaw),lz=-Math.cos(yaw);DOORS.set(x+','+y+','+z,(Math.abs(lx)>Math.abs(lz)?(lx>0?1:3):(lz>0?2:0))^2)}if(id==126&&MP.url)pendClaim.set(ckey2(x,z),{x,y,z,t:performance.now()});setB(x,y,z,id);blkSnd('place',id,x,y,z);take();renderHB()}
-function dropQ(){const s=inv[slot];if(!s)return;const d=dirv(),ey=pos[1]+eyeH-.3,all=crouching||!!keys.KeyC;
- if(MP.ws&&MP.url){mpSend({t:'dreq',s:slot,all,x:pos[0]+d[0]*.5,y:ey+d[1]*.5,z:pos[2]+d[2]*.5,vx:d[0]*6,vy:d[1]*6+2,vz:d[2]*6});return}
- dropItem(s.id,all?s.n:1,pos[0]+d[0]*.5,ey+d[1]*.5,pos[2]+d[2]*.5,d[0]*6,d[1]*6+2,d[2]*6);if(all)inv[slot]=null;else if(--s.n<=0)inv[slot]=null;renderHB()}
+function dropQ(){const s=inv[slot];if(!s)return;const d=dirv(),ey=pos[1]+eyeH-.3;
+ const all=crouching||!!keys.KeyC;dropItem(s.id,all?s.n:1,pos[0]+d[0]*.5,ey+d[1]*.5,pos[2]+d[2]*.5,d[0]*6,d[1]*6+2,d[2]*6);if(all)inv[slot]=null;else if(--s.n<=0)inv[slot]=null;renderHB()}
 
 /* ---------- dropped items ---------- */
 const ents=[];
 /* every dropped item owns a small material whose colour is the light at its position (sky, torches, lava, day/night), refreshed twice a second */
-function makeDrop(id,n,x,y,z,vx,vy,vz){const vo=isVox(id),mt=vo?new THREE.MeshBasicMaterial({vertexColors:true}):new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5}),m0=new THREE.Mesh(itemGeo(id),mt);m0.scale.setScalar(vo?.5:.3);const lm=lightAt(x,y+.2,z,.2);mt.color.setRGB(lm[0],lm[1],lm[2]);scene.add(m0);const e={id,n,m:m0,sh:mkShadow(),x,y,z,vx,vy,vz,age:0,lt:.3+Math.random()*.3};ents.push(e);return e}
-function dropItem(id,n,x,y,z,vx,vy,vz){if(MP.url&&SRVAPPLY)return;makeDrop(id,n,x,y,z,vx,vy,vz)}
-function mpDropAdd(d){if(!d||typeof d.id!='string'||!BL[d.item]||!Number.isInteger(d.n)||d.n<1)return;let e=ents.find(q=>q.eid==d.id);
- if(!e){e=makeDrop(d.item,d.n,d.x,d.y,d.z,d.vx,d.vy,d.vz);e.eid=d.id;e.owner=d.owner||0;e.born=d.born||Date.now();e.tx=d.x;e.ty=d.y;e.tz=d.z;e.tvx=d.vx;e.tvy=d.vy;e.tvz=d.vz}
- else{e.n=d.n;e.owner=d.owner||e.owner;e.tx=d.x;e.ty=d.y;e.tz=d.z;e.tvx=d.vx;e.tvy=d.vy;e.tvz=d.vz}}
-function mpDropRemove(id){const i=ents.findIndex(e=>e.eid==id);if(i<0)return;const e=ents[i];scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material);ents.splice(i,1)}
+function dropItem(id,n,x,y,z,vx,vy,vz){const vo=isVox(id),mt=vo?new THREE.MeshBasicMaterial({vertexColors:true}):new THREE.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.5}),m0=new THREE.Mesh(itemGeo(id),mt);m0.scale.setScalar(vo?.5:.3);const lm=lightAt(x,y+.2,z,.2);mt.color.setRGB(lm[0],lm[1],lm[2]);scene.add(m0);ents.push({id,n,m:m0,sh:mkShadow(),x,y,z,vx,vy,vz,age:0,lt:.3+Math.random()*.3})}
 const dropMatFree=m=>{if(m!==MAT&&m!==VM)m.dispose()};
 function dropItemOld(id,n,x,y,z,vx,vy,vz){const B=BL[id],s=mk();
  if(B.k=='cube'||B.k=='leaf'||B.k=='liquid')for(const[nn,v,sh,ti]of F)quad(s,v,-.5,-.5,-.5,B.t[ti],sh);else for(const q of PQ)quad(s,q,-.5,-.5,-.5,B.t[1],1);
  const m=new THREE.Mesh(geo(s),MAT);m.scale.setScalar(.3);scene.add(m);ents.push({id,n,m,x,y,z,vx,vy,vz,age:0})}
-function tickEnts(dt){for(let i=ents.length-1;i>=0;i--){const e=ents[i];e.age+=dt;
- if(e.eid&&MP.url&&e.owner!==MP.id){const k=Math.min(1,12*dt);e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k;e.z+=(e.tz-e.z)*k;e.vx=e.tvx;e.vy=e.tvy;e.vz=e.tvz}
- else{e.vy-=20*dt;let ny=e.y+e.vy*dt;
-  if(SOLID[getB(Math.floor(e.x),Math.floor(ny-.15),Math.floor(e.z))]){ny=Math.floor(ny-.15)+1.15;e.vy=0;e.vx*=.85;e.vz*=.85}
-  const nx=e.x+e.vx*dt,nz=e.z+e.vz*dt;
-  if(SOLID[getB(Math.floor(nx),Math.floor(ny),Math.floor(nz))])e.vx=e.vz=0;else{e.x=nx;e.z=nz}e.y=ny}
- e.m.position.set(e.x,e.y,e.z);e.m.rotation.y=e.age*2;putShadow(e.sh,e.x,e.y,e.z,.38);
+function tickEnts(dt){for(let i=ents.length-1;i>=0;i--){const e=ents[i];e.age+=dt;e.vy-=20*dt;let ny=e.y+e.vy*dt;
+ if(SOLID[getB(Math.floor(e.x),Math.floor(ny-.15),Math.floor(e.z))]){ny=Math.floor(ny-.15)+1.15;e.vy=0;e.vx*=.85;e.vz*=.85}
+ const nx=e.x+e.vx*dt,nz=e.z+e.vz*dt;
+ if(SOLID[getB(Math.floor(nx),Math.floor(ny),Math.floor(nz))])e.vx=e.vz=0;else{e.x=nx;e.z=nz}
+ e.y=ny;e.m.position.set(e.x,e.y,e.z);e.m.rotation.y=e.age*2;putShadow(e.sh,e.x,e.y,e.z,.38);
  if(e.lt!==undefined){e.lt-=dt;if(e.lt<=0){e.lt=.5;const lm=lightAt(e.x,e.y+.2,e.z,.2);e.m.material.color.setRGB(lm[0],lm[1],lm[2])}}
  if(e.age>1.2){const dx=pos[0]-e.x,dy=pos[1]+.9-e.y,dz=pos[2]-e.z;
-  if(dx*dx+dy*dy+dz*dz<2.3){
-   if(e.eid&&MP.url){if(!e.pending){e.pending=true;mpSend({t:'pick',id:e.eid})}}
-   else{const n0=e.n;e.n=addItem(e.id,e.n);if(e.n<n0){const t=performance.now();if(t-colT>90){colT=t;sndFx('collect',.7)}}if(!e.n){scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material);ents.splice(i,1);renderHB()}}}}}
- if(MP.url&&MP.ws&&MP.ws.readyState==1){MP.dropNetT-=dt;if(MP.dropNetT<=0){MP.dropNetT=.2;const a=ents.filter(e=>e.eid&&e.owner==MP.id).map(e=>({id:e.eid,x:e.x,y:e.y,z:e.z,vx:e.vx,vy:e.vy,vz:e.vz}));if(a.length)mpSend({t:'ds',a})}}}
+  if(dx*dx+dy*dy+dz*dz<2.3){const n0=e.n;e.n=addItem(e.id,e.n);if(e.n<n0){const t=performance.now();if(t-colT>90){colT=t;sndFx('collect',.7)}}if(!e.n){scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material);ents.splice(i,1);renderHB()}}}}}
 
 /* ---------- deferred remeshing ---------- */
 const dc=new Set();
@@ -1787,7 +1776,7 @@ $('gm1').onclick=()=>{pend='open';$('lobt').textContent='Open World';lobOpen()};
 $('gm2').onclick=()=>{pend='peace';$('lobt').textContent='Survival';lobOpen()};
 $('xlob').onclick=()=>{$('lob').style.display='none'};$('xmenu').onclick=()=>$('play').click();$('xskn').onclick=()=>closeInv(true);$('xinv').onclick=()=>closeInv(true);
 function srvBase(){const f=$('lobsrv').value.trim();let b=f||MP_SERVER;if(!b){if(!/^https?:$/.test(location.protocol))return null;b=location.origin}b=b.replace(/\/+$/,'');return /^(https?|wss?):\/\//.test(b)?b:'https://'+b}
-async function launch(lb){if(!nameOk())return;let url=null;
+function launch(lb){if(!nameOk())return;let url=null;
  if(lb){url=mpUrl(lb,pend);if(!url){$('lobmsg').textContent='Enter your server address (wss://...) to play online.';$('lobsrvw').style.display='block';return}}
  lsSet('cc_name',cleanName($('lobname').value));if(signed()&&lb)lsSet('cc_lobby',lb);$('lobmsg').textContent='';$('lob').style.display='none';
  mpLeave();startGame(pend);beginGame(url,lb)}
@@ -1809,7 +1798,7 @@ $('lobgo').onclick=()=>{if(!signed())return $('lobmsg').textContent='Sign in wit
 function startGame(m){mode=m;SOLO.on=false;EDITS.clear();MENU.on=false;MENU.tok++;wdirty=true;COWA.clear();COWT=0;sl();
  if(wdirty||ents.length){chunks.clear();for(const[,a]of meshes)rm(a);meshes.clear();queue.length=0;dc.clear();for(const e of ents){scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material)}ents.length=0;wdirty=false;dirty=true}
  inv.fill(null);armor.fill(null);if(m=='open')D.hotbar.forEach((id,i)=>inv[i]={id,n:999});
- cg.fill(null);FUR.clear();DOORS.clear();CH.clear();ckey=null;fkey=null;csel=-1;cur=null;slot=0;lastSel='';SV.hp=SV.hg=100;SV.kills=0;SV.eat=0;SV.starveT=0;scoreOpen=false;$('scoreboard').style.display='none';fly=false;pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];vx=vy=vz=0;renderHB()}
+ cg.fill(null);FUR.clear();DOORS.clear();CH.clear();ckey=null;fkey=null;csel=-1;cur=null;slot=0;lastSel='';SV.hp=SV.hg=100;SV.kills=0;SV.free=5;SV.freeT=30;SV.eat=0;SV.starveT=0;scoreOpen=false;$('scoreboard').style.display='none';fly=false;pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];vx=vy=vz=0;renderHB()}
 $('lobin').onkeydown=e=>{if(e.key=='Enter')$('lobgo').click()};
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){gSet=false;bOpen=false}else if(scr=='game'&&!isInv&&!bOpen&&!chatOpen)gSet=true;updateUI();if(!locked){held=-1;spr=sprinting=false;if(!isInv)syncPos()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;held=-1;for(const c in KHELD)delete KHELD[c];scoreOpen=false;$('scoreboard').style.display='none'});
@@ -1818,7 +1807,7 @@ setInterval(()=>{if(scr=='game'&&!locked&&!isInv&&!bOpen&&!chatOpen&&!gSet){gSet
 function closeWins(x){if(x!='inv'&&isInv)closeInv(false);if(x!='b'&&bOpen)bOpen=false;if(x!='set')gSet=false;if(x!='chat'&&chatOpen)chatClose(false)}
 function openWin(w){if(scr!='game')return;closeWins(w);if(w=='b'){bOpen=true;renderB()}else if(w=='set')gSet=true;if(locked)document.exitPointerLock();updateUI()}
 document.addEventListener('mousemove',e=>{const cs=$('cur').style;cs.left=e.clientX+'px';cs.top=e.clientY+'px';if(!locked)return;const s=.0022*sens*Math.min(1,cf/baseFov);yaw-=e.movementX*s;pitch=Math.max(-1.55,Math.min(1.55,pitch-e.movementY*s))});
-addEventListener('mousedown',e=>{if(!locked)return;held=e.button;if(MP.url&&MP.ready)mpSend({t:'clk'});if(held==2)act(2);cd=.5;if(held==0&&!aimBehind())swing=1});
+addEventListener('mousedown',e=>{if(!locked)return;held=e.button;if(held==2)act(2);cd=.5;if(held==0&&!aimBehind())swing=1});
 addEventListener('mouseup',()=>held=-1);
 addEventListener('mousedown',e=>{if(chatOpen&&e.button==0&&e.target!==$('chi'))chatClose(true)},true);
 addEventListener('touchstart',e=>{if(chatOpen&&!$('chi').contains(e.target))chatClose(false)},{capture:true,passive:true});
@@ -1861,26 +1850,23 @@ function chatSubmit(){const t=$('chi').value.replace(/[\u0000-\u001f]/g,'').trim
  if(t[0]=='/')return runCmd(t);
  const n=performance.now();if(n-chatLast<1500){chatAdd('','Slow down! Wait '+((1500-(n-chatLast))/1000).toFixed(1)+'s before sending another message.',1);return}
  if(!MP.ws){chatAdd('','You are alone here - chat needs a multiplayer lobby. Commands still work (/help).',1);return}chatLast=n;mpSend({t:'c',m:t.slice(0,120)})}
-function tpTo(x,y,z,serverApproved){if(MP.url&&mode=='peace'&&!serverApproved){chatAdd('','Local teleports are disabled in Survival. Use /tp <player> to request one.',1);return false}
- if(MP.url&&mode=='open')MP.tp=1;pos[0]=x;pos[1]=Math.max(1,Math.min(250,y));pos[2]=z;vx=vy=vz=0;clearBlockOverlap();syncPos();dirty=true;return true}
-function goToSpawn(){if(MP.url&&mode=='peace'){chatAdd('','Local teleports are disabled in Survival. Use /tp <player> to request one.',1);return false}
- if(inSpawnChunk(pos[0],pos[2])){chatAdd('','You can only teleport to spawn from outside the spawn chunk.',1);return false}
+function tpTo(x,y,z){pos[0]=x;pos[1]=Math.max(1,Math.min(250,y));pos[2]=z;vx=vy=vz=0;clearBlockOverlap();syncPos();dirty=true}
+function goToSpawn(){if(inSpawnChunk(pos[0],pos[2])){chatAdd('','You can only teleport to spawn from outside the spawn chunk.',1);return false}
  const cx=Math.floor(SP[0]/32),cz=Math.floor(SP[2]/32),x=cx*32+Math.floor(Math.random()*32)+.5,z=cz*32+Math.floor(Math.random()*32)+.5;
- return tpTo(x,H(Math.floor(x),Math.floor(z))+3,z)}
+ tpTo(x,H(Math.floor(x),Math.floor(z))+3,z);return true}
 function runCmd(t){const a=t.slice(1).trim().split(/\s+/),c=(a.shift()||'').toLowerCase(),say=m=>chatAdd('',m,1);
  if(c=='help'){say('Commands: /help  /tp <player | x y z>  /spawn  /players  /home [name]  /resettime  /time')}
- else if(c=='home'){ptLoad();const n=a.join(' ').toLowerCase(),f=q=>q&&q[3]&&q[3].toLowerCase()==n,p=n?PTS.find(f):(PTS.find(q=>q&&q[3]&&q[3].toLowerCase()=='home')||PTS.find(q=>q));if(p&&tpTo(p[0],p[1],p[2]))say('Teleported to '+p[3]+'.');else if(!p)say(n?'No saved point named '+n+'.':'No home set. Save a point named Home in Utilities (B).')}
+ else if(c=='home'){ptLoad();const n=a.join(' ').toLowerCase(),f=q=>q&&q[3]&&q[3].toLowerCase()==n,p=n?PTS.find(f):(PTS.find(q=>q&&q[3]&&q[3].toLowerCase()=='home')||PTS.find(q=>q));if(p){tpTo(p[0],p[1],p[2]);say('Teleported to '+p[3]+'.')}else say(n?'No saved point named '+n+'.':'No home set. Save a point named Home in Utilities (B).')}
  else if(c=='time'){const w=(a[0]||'').toLowerCase(),M={day:DAYSEC*.5,noon:DAYSEC*.5,sunrise:0,sunset:DAYSEC,night:DAYSEC*1.5,midnight:DAYSEC*1.5};
   if(w=='sync'){todOff=0;say('Time synced.')}else if(w in M){const cur=(Date.now()/1000)%(DAYSEC*2);todOff=M[w]-cur;say('Time set to '+w+' (only on your screen, for testing).')}else say('Usage: /time day | night | sunrise | sunset | sync')}
  else if(c=='resettime'){if(!MP.url)say('Resets only happen in multiplayer lobbies.');else mpSend({t:'rt'})}
  else if(c=='spawn'){if(goToSpawn())say('Teleported to spawn.')}
  else if(c=='players'){const n=[MP.name,...[...MP.players.values()].map(q=>q.name)];say('Players online ('+n.length+'): '+n.join(', '))}
  else if(c=='tp'){const A=a.map(v=>v.replace(/['"]/g,'')).filter(Boolean);
-  if(A.length==3){const cv3=A.map((v,i)=>v[0]=='~'?pos[i]+(+v.slice(1)||0):+v);if(cv3.every(Number.isFinite)){if(tpTo(cv3[0],cv3[1],cv3[2]))say('Teleported to '+cv3.map(v=>Math.round(v*10)/10).join(' ')+'.');return}}
+  if(A.length==3){const cv3=A.map((v,i)=>v[0]=='~'?pos[i]+(+v.slice(1)||0):+v);if(cv3.every(Number.isFinite)){tpTo(cv3[0],cv3[1],cv3[2]);say('Teleported to '+cv3.map(v=>Math.round(v*10)/10).join(' ')+'.');return}}
   const w=a.join('').replace(/['"]/g,'').toLowerCase();if(!w){say('Usage: /tp <player>  or  /tp <x> <y> <z>  (~ = relative)');return}
   const L=[...MP.players.values()];let q=L.find(p=>p.name.toLowerCase()==w);if(!q){const m=L.filter(p=>p.name.toLowerCase().startsWith(w));if(m.length==1)q=m[0]}
-  if(!q)say('Player not found: '+w);else if(MP.url&&mode=='peace'){mpSend({t:'tpr',to:q.id});say('Teleport request sent to '+q.name+'. They must accept it.')}
-  else if(!q.has)say(q.name+"'s position is not known yet.");else if(tpTo(q.tx_,q.ty,q.tz))say('Teleported to '+q.name+'.')}
+  if(!q)say('Player not found: '+w);else if(!q.has)say(q.name+"'s position is not known yet.");else{tpTo(q.tx_,q.ty,q.tz);say('Teleported to '+q.name+'.')}}
  else say('Unknown command. Type /help')}
 /* ---------- accounts + cloud saves ---------- */
 const SOLO={on:false},signed=()=>!!(window.MCAuth&&MCAuth.user);
@@ -1892,7 +1878,7 @@ function applyMe(s){if(Array.isArray(s.inv)){unpackItems(s.inv,46).forEach((v,i)
 async function soloSave(){if(!SOLO.on||MP.url||scr!='game'||!signed())return;
  const ed=[];for(const[k,v]of EDITS){if(ed.length>=150000)break;const p=k.split(',');ed.push(+p[0],+p[1],+p[2],v[0],v[1]===undefined?-1:v[1])}
  const ch={},fu={};for(const[k,a]of CH)ch[k]=packItems(a);for(const[k,f]of FUR)fu[k]={s:packItems(f.s),b:f.burn,m:f.max,p:f.prog};
- try{await MCAuth.save(mode,{v:1,seed:WSEED,pos:pos.map(v=>Math.round(v*100)/100),yaw,pitch,inv:JSON.stringify([...packItems(inv),...packItems(armor)]),skin:JSON.stringify(skData()),ed:JSON.stringify(ed),ch:JSON.stringify(ch),fu:JSON.stringify(fu),time:mode=='peace'?tod():DAYSEC*.5,t:Date.now()})}catch(e){}}
+ try{await MCAuth.save(mode,{v:1,seed:WSEED,pos:pos.map(v=>Math.round(v*100)/100),yaw,pitch,inv:JSON.stringify([...packItems(inv),...packItems(armor)]),skin:JSON.stringify(skData()),ed:JSON.stringify(ed),ch:JSON.stringify(ch),fu:JSON.stringify(fu),t:Date.now()})}catch(e){}}
 const soloFetch=()=>signed()?MCAuth.load(mode):Promise.resolve(null);
 function soloApplyWorld(s){const ed=JSON.parse(s.ed||'[]');if(Array.isArray(ed))for(let i=0;i+4<ed.length&&i<750000;i+=5){const x=ed[i]|0,y=ed[i+1]|0,z=ed[i+2]|0,b=ed[i+3]|0;if(y<0||y>191||(b!==0&&!BL[b]))continue;const d=ed[i+4]<0?undefined:(ed[i+4]|0);mpApply(x,y,z,b,d);EDITS.set(x+','+y+','+z,d===undefined?[b]:[b,d])}
  const ch=JSON.parse(s.ch||'{}');if(ch&&typeof ch=='object')for(const k in ch)if(/^-?\d+,\d+,-?\d+$/.test(k))CH.set(k,unpackItems(ch[k],36));
@@ -1910,7 +1896,7 @@ addEventListener('mcauth',authUI);authUI();
 
 /* ---------- keep running in a background tab (rendering pauses, the player and networking do not) ---------- */
 (()=>{let w=null,last=performance.now();try{w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})))}catch(e){}
- if(!w)return;w.onmessage=()=>{const n=performance.now();if(!document.hidden){last=n;return}const dt=Math.min(.1,(n-last)/1000);last=n;if(scr=='game'){update(dt);tickEnts(dt);mobTick(dt);mpSendState()}}})();
+ if(!w)return;w.onmessage=()=>{const n=performance.now();if(!document.hidden){last=n;return}const dt=Math.min(.1,(n-last)/1000);last=n;if(scr=='game'){update(dt);mpSendState()}}})();
 /* ---------- rebindable controls ---------- */
 const ACTS=[['forward','Move forward','KeyW',['KeyW']],['back','Move back','KeyS',['KeyS']],['left','Move left','KeyA',['KeyA']],['right','Move right','KeyD',['KeyD']],['jump','Jump / fly up','Space',['Space']],['crouch','Crouch / fly down','KeyC',['KeyC','ControlLeft','ControlRight','CapsLock']],['sprint','Sprint','ShiftLeft',['ShiftLeft','ShiftRight']],['drop','Drop item','KeyQ',['KeyQ']],['zoom','Zoom','KeyV',['KeyV']],['view','Change view','KeyP',['KeyP']],['inv','Inventory','Tab',['Tab']],['skins','Skins','KeyN',['KeyN']],['settings','Settings','KeyO',['KeyO']],['utils','Utilities','KeyB',['KeyB']],['chat','Chat','KeyT',['KeyT']]];
 const BIND={},DEFC={},REB={act:null,add:false};for(const a of ACTS){BIND[a[0]]=a[3].slice();DEFC[a[2]]=a[0]}
@@ -2000,7 +1986,7 @@ $('ptsetb').onclick=()=>{const i=PTS.findIndex(p=>!p);if(i<0){$('ptmsg').textCon
 $('ptdel').onclick=()=>{const p=PTS[+$('ptsel').value];if(!p)return;$('cfmt').textContent='Are you sure you want to delete \''+p[3]+'\'?';$('cfm').style.display='flex'};
 $('cfmy').onclick=()=>{const i=+$('ptsel').value;if(PTS[i]){PTS[i]=null;ptSave()}$('cfm').style.display='none';fillPts()};
 $('cfmn').onclick=$('xcfm').onclick=()=>{$('cfm').style.display='none'};
- $('ptgob').onclick=()=>{const p=PTS[+$('ptsel').value];if(p&&tpTo(p[0],p[1],p[2]))bClose(true)};
+$('ptgob').onclick=()=>{const p=PTS[+$('ptsel').value];if(p){tpTo(p[0],p[1],p[2]);bClose(true)}};
 $('tpsend').onclick=()=>{const id=+$('tpsel').value,q=MP.players.get(id);if(!q)return;mpSend({t:'tpr',to:id});$('tpmsg').textContent='Request sent to '+q.name+'.'};
 (()=>{const gen=()=>{const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');let g=x.createLinearGradient(0,0,0,90);g.addColorStop(0,'#6bb7f2');g.addColorStop(1,'#d8efff');x.fillStyle=g;x.fillRect(0,0,160,90);
  x.fillStyle='#fff6a8';x.fillRect(118,10,16,16);x.fillStyle='#ffffffcc';x.fillRect(20,16,34,8);x.fillRect(30,12,22,6);x.fillRect(80,28,28,7);
@@ -2087,7 +2073,7 @@ cv.addEventListener('touchmove',e=>{if(!TOUCH)return;e.preventDefault();for(cons
 const lend=e=>{if(!TOUCH)return;e.preventDefault();for(const t of e.changedTouches)if(t.identifier==LK.id){clearTimeout(LK.to);if(LK.hold)window.dispatchEvent(new MouseEvent('mouseup',{button:0}));else if(LK.mv<12&&performance.now()-LK.t<350&&locked){window.dispatchEvent(new MouseEvent('mousedown',{button:2}));window.dispatchEvent(new MouseEvent('mouseup',{button:2}))}LK.id=null;TAPDIR=null}};
 cv.addEventListener('touchend',lend,pd);cv.addEventListener('touchcancel',lend,pd);
 /* ---------- multiplayer (Cloudflare Worker + Durable Object) ---------- */
-const MP_SERVER='https://play.man-craft.workers.dev';
+const MP_SERVER='';
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 $('lobname').value=cleanName(lsGet('cc_name'));
 const needSrv=()=>!MP_SERVER&&!/^https?:$/.test(location.protocol);
@@ -2111,28 +2097,21 @@ function mpRender(){const el=$('mps');if(!MP.url){el.textContent='';return}
  if(!MP.ws||MP.ws.readyState!=1||!MP.ready){el.textContent=MP.status;return}
  const n=[...MP.players.values()].map(q=>q.name);el.textContent='Lobby: '+MP.lobby+'  ('+(n.length+1)+' online)'+(n.length?'\n'+n.slice(0,10).join(', ')+(n.length>10?'...':''):'')}
 function mpJoin(url,lobby){mpLeave();claims.clear();pendClaim.clear();MP.rdy=false;MP.joined=false;mpWantFn=null;MP.have.clear();MP.want.length=0;MP.url=url;MP.lobby=lobby;MP.tries=0;$('chl').style.display='flex';mpOpen()}
-const CLOSE={
- 4001:['Lobby is full',0],
- 4002:['That name is already taken in this lobby. Go back and pick another.',0],
- 4003:['Invalid name.',0],
- 4005:['Sign in with Google to play multiplayer',0],
- 4010:['Disconnected: suspicious movement',1],
- 4012:['Kicked: the server could not verify your inventory',1],
- 4013:['The game was updated. Reload this page (Ctrl+Shift+R) and join again.',0],
- 4014:['Kicked: over 30 gameplay clicks in one second',1],
- 1011:['Server error, try again in a moment',0]};
 function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad server address');MP.url='';return}
  MP.ws=ws;MP.ready=false;mpStatus('Connecting...');
  ws.onopen=async()=>{MP.tries=0;MP.lastInv='';let tok='';try{if(signed())tok=await MCAuth.token()}catch(e){}
   try{if(signed()&&MCAuth.profile){const pr=await MCAuth.profile();PROFILE={capes:pr.capes||[],rank:pr.rank||''};capeApply()}}catch(e){}
-  if(MP.ws!==ws)return;ws.send(JSON.stringify({t:'hi',v:5,name:MP.name=cleanName($('lobname').value)||'Player',skin:mpSkinMsg(),cape:myCape,tok}))};
+  if(MP.ws!==ws)return;ws.send(JSON.stringify({t:'hi',v:2,name:MP.name=cleanName($('lobname').value)||'Player',skin:mpSkinMsg(),cape:myCape,tok}))};
  ws.onmessage=e=>{if(MP.ws===ws)mpMsg(e.data)};
  ws.onclose=ev=>{if(MP.ws!==ws)return;MP.ws=null;MP.ready=false;mpClear();
-   const e=CLOSE[ev.code];
-   if(e){MP.url='';mpStatus(e[0]);if(e[1])$('mm').click();showToast(e[0]);return}
+  if(ev.code==4001){MP.url='';mpStatus('Lobby is full');return}
+  if(ev.code==4010){MP.url='';mpStatus('Disconnected: suspicious movement');return}
+  if(ev.code==4005){MP.url='';mpStatus('Sign in with Google to play multiplayer');return}
+  if(ev.code==4013){MP.url='';mpStatus('The game was updated. Reload this page (Ctrl+Shift+R) and join again.');return}
+  if(ev.code==4002||ev.code==4003){MP.url='';mpStatus(ev.code==4002?'That name is already taken in this lobby. Go back and pick another.':'Invalid name.');return}
   if(MP.url&&MP.tries<8){MP.tries++;mpStatus('Disconnected, retrying...');MP.rt=setTimeout(mpOpen,Math.min(8000,500*2**MP.tries))}else{MP.url='';mpStatus('Could not reach the server');$('mps').textContent='Could not reach the server (solo mode)'}};
  ws.onerror=()=>{}}
-function mpLeave(){mpWantFn=null;TPR.cur=null;MP.tp=0;$('tpt').style.display='none';if(bOpen)bClose(false);if(chatOpen)chatClose(false);$('chl').innerHTML='';$('chl').style.display='none';clearTimeout(MP.rt);MP.url='';const w=MP.ws;MP.ws=null;MP.ready=false;MP.joined=false;if(w)try{w.close()}catch(e){}mpClear();clearMobs();for(const e of [...ents])if(e.eid)mpDropRemove(e.eid);$('mps').textContent=''}
+function mpLeave(){mpWantFn=null;TPR.cur=null;$('tpt').style.display='none';if(bOpen)bClose(false);if(chatOpen)chatClose(false);$('chl').innerHTML='';$('chl').style.display='none';clearTimeout(MP.rt);MP.url='';const w=MP.ws;MP.ws=null;MP.ready=false;MP.joined=false;if(w)try{w.close()}catch(e){}mpClear();$('mps').textContent=''}
 /* ---- requests the server checks: inventory sync, mining, loot, damage ---- */
 let mpInvT=0;
 function mpInvFlush(){if(!MP.ws||!MP.ready||!signed())return;const a=packItems(inv),ar=armor.map(s=>s?[s.id,1]:0),j=JSON.stringify([a,ar]);if(j==MP.lastInv)return;MP.lastInv=j;mpSend({t:'inv',a,ar})}
@@ -2140,8 +2119,9 @@ function mpInvSoon(){if(!MP.ws||mpInvT)return;mpInvT=setTimeout(()=>{mpInvT=0;mp
 function mpArmorSend(){mpInvSoon()}
 function mpInvSet(m){if(!Array.isArray(m.a))return;unpackItems(m.a,46).forEach((v,i)=>inv[i]=v);if(Array.isArray(m.ar))unpackItems(m.ar,4).forEach((v,i)=>armor[i]=v&&ARMOR[v.id]&&ARMOR[v.id].p==i?v:null);MP.lastInv=JSON.stringify([packItems(inv),armor.map(s=>s?[s.id,1]:0)]);renderHB();if(m.m)chatAdd('',m.m,1)}
 function mpBreakReq(x,y,z){mpInvFlush();MP.bq=(MP.bq|0)+1;if(mine)mine.pend=performance.now();mpSend({t:'brk',x,y,z,s:slot,q:MP.bq})}
-function mpBrkReply(m){if(m.ok){SRVAPPLY=true;try{breakBlock(m.x,m.y,m.z)}finally{SRVAPPLY=false}}else if(m.m)chatAdd('',m.m,1);mine=null;mp=0;crackM.visible=false}
-function mpDamage(m){SV.hp=Math.max(1,SV.hp-(+m.d||0));SV.flash=.35;if(Array.isArray(m.k)&&m.k.every(Number.isFinite)){vx+=m.k[0];vy=Math.max(vy,m.k[1]);vz+=m.k[2]}sndFx('hurt',.7)}
+function lootDrop(id,n,x,y,z){if(!BL[id]||!(n>0))return;dropItem(id,n,x+.5,y+.5,z+.5,(Math.random()-.5)*2,3,(Math.random()-.5)*2);ents[ents.length-1].age=.9}
+function mpBrkReply(m){if(m.ok){SRVAPPLY=true;try{breakBlock(m.x,m.y,m.z)}finally{SRVAPPLY=false}for(const[id,n]of m.l||[])lootDrop(id,n,m.x,m.y,m.z)}else if(m.m)chatAdd('',m.m,1);mine=null;mp=0;crackM.visible=false}
+function mpDamage(m){SV.hp=Math.max(1,SV.hp-(+m.d||0));if(Array.isArray(m.k)&&m.k.every(Number.isFinite)){vx+=m.k[0];vy=Math.max(vy,m.k[1]);vz+=m.k[2]}sndFx('hurt',.7)}
 function mpSkinAck(m){if(m.ok){MP.okSkin={skin:m.skin,cape:m.cape}}else{if(m.m)chatAdd('',m.m,1);if(MP.okSkin){applySkinMsg(MP.okSkin.skin);myCape=MP.okSkin.cape||''}}}
 /* PvP: the player under the crosshair (ray vs body box, blocked by terrain) */
 function plAim(){if(!MP.ws||!surv())return null;const d=dirv(),ox=pos[0],oy=pos[1]+eyeH,oz=pos[2];let best=null,bd=4.6;
@@ -2152,7 +2132,7 @@ function plAim(){if(!MP.ws||!surv())return null;const d=dirv(),ox=pos[0],oy=pos[
  return best}
 function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  switch(m.t){
- case'init':MP.srv=m.v===5;if(!MP.srv)chatAdd('','The server is outdated: deploy the new worker.js.',1);MP.id=m.id;MP.mobOwner=m.mobOwner||0;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);for(const d of m.drops||[])mpDropAdd(d);mpMobs(MP.mobOwner,m.mobs||[]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
+ case'init':MP.srv=m.v===2;if(!MP.srv)chatAdd('','The server is outdated: deploy the new worker.js.',1);MP.id=m.id;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
  case'c':chatAdd(m.name,m.m,0,rankOf(m));break;
  case'sys':chatAdd('',m.m,1);break;
  case'ready':MP.rdy=true;mpWantFn=mpWant;break;
@@ -2168,29 +2148,18 @@ function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  case'p':{const q=MP.players.get(m.id);if(q)mpPos(q,m);break}
  case'join':mpAdd(m.p);mpRender();if(scoreOpen)scoreboardRender();break;
  case'leave':mpDrop(m.id);mpRender();if(scoreOpen)scoreboardRender();break;
- case'mobOwner':MP.mobOwner=m.id||0;break;
- case'mobs':mpMobs(m.owner,m.a);break;
- case'mh':{mpMobHit(m);if(m.by!==MP.id)sndFx('cow_hurt',.55);break}
- case'mkill':{const c=mobs.find(v=>v.eid==m.id);if(c)c.dead=.001;break}
- case'mremove':mpMobRemove(m.id);break;
- case'score':{if(m.id===MP.id)SV.kills=m.k|0;else{const q=MP.players.get(m.id);if(q)q.kills=m.k|0}if(scoreOpen)scoreboardRender();break}
- case'drop':mpDropAdd(m);break;
- case'ds':for(const d of m.a||[]){const e=ents.find(v=>v.eid==d.id);if(e&&e.owner!==MP.id){e.tx=d.x;e.ty=d.y;e.tz=d.z;e.tvx=d.vx;e.tvy=d.vy;e.tvz=d.vz}}break;
- case'downer':{const e=ents.find(v=>v.eid==m.id);if(e)e.owner=m.owner||0;break}
- case'dremove':mpDropRemove(m.id);break;
- case'pickfail':{const e=ents.find(v=>v.eid==m.id);if(e)e.pending=false;break}
  case'sk':{if(m.ok!==undefined){mpSkinAck(m);break}const q=MP.players.get(m.id);if(q){mpSkin(q,m.skin);if(m.cape!==undefined)capeSet(q.cp,m.cape)}break}
  case'ch':CH.set(m.k,m.a);if(ckey==m.k)renderChest();break;
  case'brk':mpBrkReply(m);break;
  case'invset':mpInvSet(m);break;
+ case'loot':for(const[id,n]of m.l||[])lootDrop(id,n,m.x-.5,m.y-.5,m.z-.5);break;
  case'dmg':mpDamage(m);break;
  case'died':die();break;
- case'respawn':SV.hp=Math.max(1,Math.min(100,+m.hp||100));if([m.x,m.y,m.z].every(Number.isFinite))tpTo(m.x,m.y,m.z,true);break;
+ case'respawn':SV.hp=Math.max(1,Math.min(100,+m.hp||100));break;
  case'hp':SV.hp=Math.max(1,Math.min(100,+m.hp||1));break;
- case'tp':tpTo(m.x,m.y,m.z,true);chatAdd('','Teleported to '+m.name+'.',1);break;
- case'pfix':if([m.x,m.y,m.z].every(Number.isFinite)){pos[0]=m.x;pos[1]=m.y;pos[2]=m.z;vx=vy=vz=0;clearBlockOverlap();dirty=true}break;
+ case'tp':tpTo(m.x,m.y,m.z);chatAdd('','Teleported to '+m.name+'.',1);break;
  case'ar':{const q=MP.players.get(m.id);if(q)mpArmor(q,m.a);break}
- case'hurt':{const q=MP.players.get(m.id);if(q)q.hurt=.35;break}
+ case'hurt':break;
  case'full':mpStatus('Lobby is full');break}}
 /* apply a block change from another player without echoing it back; remeshing is deferred to the frame loop */
 function mpApply(x,y,z,b,d){if(!(y>=0&&y<=191))return;const k=x+','+y+','+z,old=getB(x,y,z);
@@ -2212,7 +2181,7 @@ function mpAdd(o){if(MP.players.has(o.id))mpDrop(o.id);
  const name=String(o.name||'Player'),nc=document.createElement('canvas');nc.width=256;nc.height=48;const nx=nc.getContext('2d');nx.font='bold 26px ui-monospace,Menlo,Consolas,monospace';nx.textAlign='center';nx.textBaseline='middle';
  const rk=RANKS[o.rank],pre=rk?'['+rk.tag+'] ':'',w1=nx.measureText(pre).width,w2=nx.measureText(name).width,sc=Math.min(1,236/(w1+w2)),tw=(w1+w2)*sc,bw=Math.min(250,tw+18);nx.fillStyle='rgba(0,0,0,.5)';nx.fillRect(128-bw/2,4,bw,40);nx.save();nx.translate(128-tw/2,25);nx.scale(sc,1);nx.textAlign='left';if(rk){nx.fillStyle=rk.col;nx.fillText(pre,0,0)}nx.fillStyle='#fff';nx.fillText(name,w1,0);nx.restore();
  const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(nc),transparent:true,depthTest:false,fog:false}));tag.scale.set(1.6,.3,1);tag.renderOrder=5;tag.visible=false;scene.add(tag);
- const q={torso,am:null,id:o.id,name,cp,rank:RANKS[o.rank]?o.rank:'',g,up,cr:0,spd:0,amp:0,mat,matO,tx,cv:cv2,head,aR,aL,lR,lL,it,tag,sh:mkShadow(),has:false,x:0,y:0,z:0,yaw:0,pitch:0,tx_:0,ty:0,tz:0,tyaw:0,tpitch:0,c:0,h:-1,kills:Number.isInteger(o.k)?Math.max(0,o.k):0,sw:0,wk:0,own:false,hurt:0,lt:0,lm:[1,1,1]};
+ const q={torso,am:null,id:o.id,name,cp,rank:RANKS[o.rank]?o.rank:'',g,up,cr:0,spd:0,amp:0,mat,matO,tx,cv:cv2,head,aR,aL,lR,lL,it,tag,sh:mkShadow(),has:false,x:0,y:0,z:0,yaw:0,pitch:0,tx_:0,ty:0,tz:0,tyaw:0,tpitch:0,c:0,h:-1,kills:Number.isInteger(o.k)?Math.max(0,o.k):0,sw:0,wk:0,own:false};
  MP.players.set(o.id,q);mpSkin(q,o.skin);mpArmor(q,o.ar);mpHeld(q,o.h|0);if(o.x!==undefined)mpPos(q,o)}
 /* armor worn by other players: slightly inflated boxes around the body parts, textured per material */
 const ARMTEX=[];function armTex(m){if(ARMTEX[m])return ARMTEX[m];const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),pal=[['#c9a05e','#b98a52','#8a5f33'],['#ececec','#c8c8c8','#8d8d8d'],['#ffe45c','#e8b800','#a87800'],['#6af2e0','#2bb5a5','#1b7a70']][m];
@@ -2257,18 +2226,16 @@ function mpFrame(dt){if(!MP.players.size)return;const k=Math.min(1,12*dt);
   q.cr+=((q.c?1:0)-q.cr)*Math.min(1,12*dt);q.sw=Math.max(0,q.sw-dt*4);const sw=Math.sin(q.sw*Math.PI);
   q.lR.rotation.x=lg;q.lL.rotation.x=-lg;q.aL.rotation.x=lg;q.aR.rotation.x=-lg+sw*1.6;
   q.up.rotation.x=-.55*q.cr;q.up.position.set(0,.675-.12*q.cr,-.05*q.cr);q.lR.position.z=q.lL.position.z=.1*q.cr;q.head.rotation.x=q.pitch+.55*q.cr;capeAnim(q.cp,dt,-(q.mvx*Math.sin(q.yaw)+q.mvz*Math.cos(q.yaw)),q.mvy,q.cr,q.wk);
-  q.hurt=Math.max(0,q.hurt-dt);q.lt-=dt;if(q.lt<=0){q.lt=.4;q.lm=lightAt(q.x,q.y+1,q.z,.2)}
-  const hr=q.hurt>0?Math.min(1,q.hurt/.3)*.65:0;q.mat.color.setRGB(q.lm[0],q.lm[1],q.lm[2]).lerp(COWRED,hr);q.matO.color.copy(q.mat.color);
   const d2=(q.x-pos[0])**2+(q.z-pos[2])**2;q.tag.position.set(q.x,q.y+2.15-.3*q.cr,q.z);let tv=d2<64*64;
   if(tv&&q.c){q.vt=(q.vt||0)-dt;if(q.vt<=0){q.vt=.1;q.seen=lineClear(camera.position.x,camera.position.y,camera.position.z,q.x,q.y+1.4,q.z)}tv=q.seen!==false}
   q.tag.visible=tv;
   if(d2<(RH*32)**2)putShadow(q.sh,q.x,q.y+.05,q.z,.9);else q.sh.visible=false}}
-function mpSendState(){if(!MP.ws||MP.ws.readyState!=1||!MP.ready||scr!='game')return;const now=performance.now(),sw=swing>.5?1:0,h=inv[slot]?inv[slot].id:0,c=crouching?1:0,f=fly&&mode=='open'?1:0,tp=MP.tp?1:0,
- key=[pos[0].toFixed(2),pos[1].toFixed(2),pos[2].toFixed(2),yaw.toFixed(2),pitch.toFixed(2),h,c,f,tp,SV.kills].join();
- if(now-MP.lt<80)return;
+/* send my state ~15x/s (and once a second when standing still) */
+function mpSendState(){if(!MP.ws||MP.ws.readyState!=1||!MP.ready||scr!='game')return;const now=performance.now(),sw=swing>.5?1:0,h=inv[slot]?inv[slot].id:0,c=crouching?1:0,
+ key=[pos[0].toFixed(2),pos[1].toFixed(2),pos[2].toFixed(2),yaw.toFixed(2),pitch.toFixed(2),h,c,SV.kills].join();
  if(!sw&&key==MP.last&&now-MP.lt<1000)return;MP.last=key;MP.lt=now;
- const r=v=>Math.round(v*1000)/1000;mpSend({t:'p',x:r(pos[0]),y:r(pos[1]),z:r(pos[2]),yaw:r(yaw),pitch:r(pitch),h,c,f,tp,sw,k:SV.kills});MP.tp=0}
-setInterval(mpSendState,80);
+ const r=v=>Math.round(v*1000)/1000;mpSend({t:'p',x:r(pos[0]),y:r(pos[1]),z:r(pos[2]),yaw:r(yaw),pitch:r(pitch),h,c,sw,k:SV.kills})}
+setInterval(mpSendState,66);
 
 /* ---------- main loop ---------- */
 let queue=[],lastC='',last=performance.now();
@@ -2285,17 +2252,13 @@ function nextReadyChunk(){for(let i=queue.length-1;i>=0;i--){const q=queue[i],[,
   if(!MENU.on)for(let dx=-1;dx<=1&&ready;dx++)for(let dy=-1;dy<=1&&ready;dy++)for(let dz=-1;dz<=1;dz++){const y=cy+dy;if(y>=0&&y<6&&!chunks.has((cx+dx)+','+y+','+(cz+dz))){ready=false;break}}
   if(ready)return queue.splice(i,1)[0]}return null}
 
-/* ---------- day / night (15 mins each, derived from the wall clock so every player sees the same sky) ---------- */
+/* ---------- day / night (12 min day + 12 min night, derived from the wall clock so every player sees the same sky) ---------- */
 const DAYSEC=900;let todOff=0;
 const tod=()=>(((Date.now()/1000+todOff)%(DAYSEC*2))+DAYSEC*2)%(DAYSEC*2);
 const FOGD=new THREE.Color(0xc7e0fa),FOGN=new THREE.Color(.025,.035,.08),FOGC=new THREE.Color(0xc7e0fa);
 let HLc=[1,1,1],HLt=[1,1,1],HLn=0;
 function handLight(dt){if((HLn++&7)==0)HLt=(scr=='game'&&!MENU.on)?lightAt(pos[0],pos[1]+eyeH*.8,pos[2],.2):[1,1,1];
  const k=Math.min(1,dt*8);for(let i=0;i<3;i++)HLc[i]+=(HLt[i]-HLc[i])*k;HM.color.setRGB(HLc[0],HLc[1],HLc[2]);HVM.color.setRGB(HLc[0],HLc[1],HLc[2])}
-let PLc=[1,1,1],PLt=[1,1,1],PLn=0;
-function playerLight(dt){if((PLn++&7)==0)PLt=(scr=='game'&&!MENU.on)?lightAt(pos[0],pos[1]+1,pos[2],.2):[1,1,1];
- const k=Math.min(1,dt*8);for(let i=0;i<3;i++)PLc[i]+=(PLt[i]-PLc[i])*k;
- const hr=SV.flash>0?Math.min(1,SV.flash/.3)*.65:0;SKM.color.setRGB(PLc[0],PLc[1],PLc[2]).lerp(COWRED,hr);SKMO.color.copy(SKM.color);SV.flash=Math.max(0,SV.flash-dt)}
 function dayTick(){const T=(MENU.on||mode!='peace'||scr!='game')?DAYSEC*.5:tod(),a=T/(DAYSEC*2)*6.2831853;
  SUN.set(Math.cos(a)*.85,Math.sin(a),.35).normalize();
  const t=Math.min(1,Math.max(0,(SUN.y+.1)/.4)),k=t*t*(3-2*t);SKYU.value=.16+.84*k;
@@ -2315,18 +2278,20 @@ function burstTile(t,x,y,z,n,spread,sz){const cs=tileCols(t),lm=lightAt(x,y,z,.1
 function breakFx(b,x,y,z){const B=BL[b];if(!B||B.k=='liquid'||B.k=='lava')return;const ts=B.t,t=ts[(Math.random()*ts.length)|0];burstTile(ts[1]!==undefined&&Math.random()<.5?ts[1]:t,x+.5,y+.5,z+.5,16,.9,.11)}
 
 /* ---------- survival: health, hunger, eating ---------- */
-const SV={hp:100,hg:100,starveT:0,eat:0,eatSnd:0,kills:0,lock:false,sh:null,lh:-1,lg:-1,flash:0},FOOD={163:{hp:13,hg:26},164:{hp:6,hg:13},165:{hp:27,hg:43}};
+const SV={hp:100,hg:100,free:5,freeT:30,starveT:0,eat:0,eatSnd:0,kills:0,lock:false,sh:null,lh:-1,lg:-1},FOOD={163:{hp:13,hg:26},164:{hp:6,hg:13},165:{hp:27,hg:43}};
 const surv=()=>mode=='peace'&&scr=='game'&&!MENU.on,FOODNOW=()=>{const s=inv[slot];return!!(s&&(FOOD[s.id]||s.id==171))};
-function hurt(n){if(SV.hp<=0)return;SV.hp=Math.max(0,SV.hp-n);SV.flash=.35;if(MP.ws)mpSend({t:'sd',n});if(SV.hp<=0)die()}
-function die(){pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];vx=vy=vz=0;SV.hp=100;SV.hg=100;SV.eat=0;SV.starveT=0;const b=$('bn');b.textContent='You died';b.style.opacity=1;clearTimeout(bnT);bnT=setTimeout(()=>{b.style.opacity=0},2200);if(MP.ws)mpSend({t:'respawn'});dirty=true}
+function hurt(n){if(SV.hp<=0)return;SV.hp=Math.max(0,SV.hp-n);if(MP.ws)mpSend({t:'sd',n});if(SV.hp<=0)die()}
+function die(){pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];vx=vy=vz=0;SV.hp=100;SV.hg=100;SV.free=5;SV.freeT=30;SV.eat=0;SV.starveT=0;const b=$('bn');b.textContent='You died';b.style.opacity=1;clearTimeout(bnT);bnT=setTimeout(()=>{b.style.opacity=0},2200);if(MP.ws)mpSend({t:'respawn'});dirty=true}
 function eatFx(done){const d=dirv(),ex=pos[0]+d[0]*.55,ey=pos[1]+eyeH-.28+d[1]*.55,ez=pos[2]+d[2]*.55,s=inv[slot];if(!s)return;burstTile(BL[s.id].t[1],ex,ey,ez,done?14:3,.25,.07)}
 function vitHud(){const on=surv();if(SV.sh!==on){SV.sh=on;document.body.classList.toggle('surv',on)}if(!on)return;
- const h=Math.ceil(SV.hp),g=Math.ceil(SV.hg);if(h==SV.lh&&g==SV.lg)return;SV.lh=h;SV.lg=g;const bs=$('vit').children;
+ const h=Math.ceil(SV.hp),g=Math.ceil(SV.hg),a=armorDef(armor);if(h==SV.lh&&g==SV.lg&&a==SV.la)return;SV.lh=h;SV.lg=g;SV.la=a;const bs=$('vit').children;if(bs[2]){bs[2].style.display=a>0?'':'none';bs[2].firstChild.style.width=Math.min(100,a*5)+'%';bs[2].lastChild.textContent='AR '+a}
  bs[0].firstChild.style.width=h+'%';bs[0].lastChild.textContent=h+'/100';bs[1].firstChild.style.width=g+'%';bs[1].lastChild.textContent=g+'/100'}
-const HUNGER_DRAIN=100/(540*4);
+/* Idle hunger drains 1 point every 12 s. At .15/s active sprint drain, with 5 free seconds every 30 s, a full bar lasts about 800 s. */
 function survTick(dt){vitHud();if(!surv()){SV.eat=0;return}
- const sp=Math.hypot(vx,vz),activeSprint=sprinting&&sp>3,jumping=!fly&&!onG&&vy>0;
- if(activeSprint||jumping)SV.hg=Math.max(0,SV.hg-HUNGER_DRAIN*dt);
+ SV.freeT-=dt;if(SV.freeT<=0){SV.freeT+=30;SV.free=5}
+ const sp=Math.hypot(vx,vz);let rate=1/12;
+ if(sprinting&&sp>3){if(SV.free>0)SV.free-=dt;else rate=.15}
+ SV.hg=Math.max(0,SV.hg-rate*dt);
  if(SV.hg<=0){SV.starveT+=dt;while(SV.starveT>=1){SV.starveT-=1;hurt(1)}}else SV.starveT=0;
  const s=inv[slot],f=s&&FOOD[s.id];if(held!=2)SV.lock=false;
  if(f&&held==2&&locked&&!isInv&&!SV.lock&&(SV.hp<100||SV.hg<100)){
@@ -2349,26 +2314,12 @@ function makeCow(x,y,z){const g=new THREE.Group(),P=[],legs=[];
  mkBox(.08,.08,.04,0x111111,-.14,.08,-.3,head,P);mkBox(.08,.08,.04,0x111111,.14,.08,-.3,head,P);mkBox(.08,.2,.08,0xe8e0c8,-.3,.35,0,head,P);mkBox(.08,.2,.08,0xe8e0c8,.3,.35,0,head,P);
  for(const[lx,lz]of[[-.28,-.5],[.28,-.5],[-.28,.5],[.28,.5]]){const lg=new THREE.Group();lg.position.set(lx,.7,lz);g.add(lg);mkBox(.22,.7,.22,0x3a2415,0,-.35,0,lg,P);legs.push(lg)}
  g.position.set(x,y,z);scene.add(g);
- return{kind:'cow',g,P,legs,head,x,y,z,vx:0,vy:0,vz:0,kx:0,kz:0,yaw:Math.random()*6.283,hp:40,max:40,tw:Math.random()*2,walk:0,wt:0,panic:0,hurt:0,dead:0,on:false,lm:[1,1,1],lt:0,mt:6+Math.random()*14,sh:mkShadow(),eid:'',owner:0,remote:false}}
+ return{kind:'cow',g,P,legs,head,x,y,z,vx:0,vy:0,vz:0,kx:0,kz:0,yaw:Math.random()*6.283,hp:40,max:40,tw:Math.random()*2,walk:0,wt:0,panic:0,hurt:0,dead:0,on:false,lm:[1,1,1],lt:0,mt:6+Math.random()*14,sh:mkShadow()}}
 function cowShade(c){const L=c.lm,hr=c.hurt>0?Math.min(1,c.hurt/.3)*.6:0;COWL.setRGB(L[0],L[1],L[2]);for(const p of c.P)p.m.material.color.copy(p.b).multiply(COWL).lerp(COWRED,hr)}
 function removeMob(c){const i=mobs.indexOf(c);if(i>=0)mobs.splice(i,1);if(c.ar&&!c.dead)c.ar.pool++;scene.remove(c.g);scene.remove(c.sh);for(const p of c.P){p.m.geometry.dispose();p.m.material.dispose()}}
 function clearMobs(){while(mobs.length)removeMob(mobs[0]);for(const a of arrows)scene.remove(a.g);arrows.length=0}
-function mpMobs(owner,a){if(owner!==MP.mobOwner||!Array.isArray(a))return;const seen=new Set();
- for(const s of a){if(!s||typeof s.id!='string'||![s.x,s.y,s.z,s.yaw,s.hp].every(Number.isFinite))continue;seen.add(s.id);
-  let c=mobs.find(v=>v.eid==s.id);if(!c){c=makeCow(s.x,s.y,s.z);c.eid=s.id;c.owner=owner;c.remote=owner!==MP.id;mobs.push(c)}
-  c.owner=owner;c.remote=owner!==MP.id;c.tx=s.x;c.ty=s.y;c.tz=s.z;c.tyaw=s.yaw;c.walk=s.walk?1:0;c.hp=Math.min(c.hp,s.hp)}
- for(const c of [...mobs])if(c.owner==owner&&c.eid&&!seen.has(c.eid)&&!c.dead)removeMob(c)}
-function mpMobHit(m){const c=mobs.find(v=>v.eid==m.id);if(!c)return;c.hp=Math.max(0,+m.hp||0);c.hurt=.35;c.panic=5;
- if(!c.remote){const dx=c.x-pos[0],dz=c.z-pos[2],d=Math.hypot(dx,dz)||1;c.kx=dx/d*7;c.kz=dz/d*7;if(c.on)c.vy=5}}
-function mpMobRemove(id){const c=mobs.find(v=>v.eid==id);if(c)removeMob(c)}
 function cowTick(c,dt){
  if(c.dead>0){c.dead+=dt;c.g.rotation.z=Math.min(1.5,c.dead*4);putShadow(c.sh,c.x,c.y,c.z,.9);if(c.dead>1.1)removeMob(c);return}
- if(c.remote){const k=Math.min(1,12*dt),ox=c.x,oz=c.z;c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k;c.z+=(c.tz-c.z)*k;
-  let dy=c.tyaw-c.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));c.yaw+=dy*k;c.hurt=Math.max(0,c.hurt-dt);c.panic=Math.max(0,c.panic-dt);
-  const sl=Math.hypot(c.x-ox,c.z-oz)/Math.max(dt,.001);c.wt+=dt*Math.min(sl,1.2)*5;const sw=Math.min(1,sl/1.2);
-  c.legs[0].rotation.x=c.legs[3].rotation.x=Math.sin(c.wt)*.7*sw;c.legs[1].rotation.x=c.legs[2].rotation.x=-Math.sin(c.wt)*.7*sw;
-  c.head.rotation.x=Math.sin(c.wt*.5)*.08*sw;c.g.position.set(c.x,c.y,c.z);c.g.rotation.y=c.yaw;putShadow(c.sh,c.x,c.y,c.z,.95);
-  c.lt-=dt;if(c.lt<=0){c.lt=.4;c.lm=lightAt(c.x,c.y+1,c.z,.2);cowShade(c)}else if(c.hurt>0)cowShade(c);return}
  c.hurt=Math.max(0,c.hurt-dt);c.panic=Math.max(0,c.panic-dt);
  c.tw-=dt;if(c.tw<=0){if(c.panic>0){c.yaw+=(Math.random()-.5)*1.6;c.walk=1;c.tw=.6+Math.random()}else if(Math.random()<.55){c.yaw=Math.random()*6.283;c.walk=1;c.tw=2+Math.random()*3}else{c.walk=0;c.tw=2+Math.random()*4}}
  const sp=c.panic>0?3.4:c.walk?1.1:0,fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),kd=Math.pow(.02,dt);
@@ -2388,23 +2339,21 @@ function cowTick(c,dt){
  c.head.rotation.x=Math.sin(c.wt*.5)*.08*sw;c.g.position.set(c.x,c.y,c.z);c.g.rotation.y=c.yaw;putShadow(c.sh,c.x,c.y,c.z,.95);
  c.lt-=dt;if(c.lt<=0){c.lt=.4;c.lm=lightAt(c.x,c.y+1,c.z,.2);cowShade(c)}else if(c.hurt>0)cowShade(c);
  c.mt-=dt;if(c.mt<=0){c.mt=8+Math.random()*16;if(Math.hypot(c.x-pos[0],c.z-pos[2])<24)sndFx('moo',.5)}}
-function spawnTick(dt){if(MP.url&&MP.mobOwner!==MP.id)return;mobT-=dt;if(mobT>0)return;mobT=1.5+Math.random()*1.5;let n=0;for(const m of mobs)if(m.kind=='cow'&&!m.dead&&(!MP.url||m.owner==MP.id))n++;if(n>=7)return;
+function spawnTick(dt){mobT-=dt;if(mobT>0)return;mobT=1.5+Math.random()*1.5;let n=0;for(const m of mobs)if(m.kind=='cow'&&!m.dead)n++;if(n>=7)return;
  const a=Math.random()*6.283,r=22+Math.random()*26,x=pos[0]+Math.cos(a)*r,z=pos[2]+Math.sin(a)*r,fx=Math.floor(x),fz=Math.floor(z),cc=cols.get((fx>>5)+','+(fz>>5));if(!cc)return;
  const ar=cowArea(x,z);for(let i=ar.rt.length-1;i>=0;i--)if(ar.rt[i]<=COWT){ar.rt.splice(i,1);ar.pool++}if(ar.pool<=0)return;
  const h=cc.h[(fz&31)*32+(fx&31)];if(peek(fx,h,fz,0)!=1||peek(fx,h+1,fz,1)!=0||peek(fx,h+2,fz,1)!=0)return;
- const herd=Math.min(ar.pool,1+((Math.random()*3)|0));for(let i=0;i<herd&&n+i<7;i++){const c=makeCow(x+(Math.random()-.5)*4,h+1,z+(Math.random()-.5)*4);c.ar=ar;if(MP.url){c.owner=MP.id;c.eid=MP.id+':'+(++MP.mobSeq)}ar.pool--;mobs.push(c)}}
+ const herd=Math.min(ar.pool,1+((Math.random()*3)|0));for(let i=0;i<herd&&n+i<7;i++){const c=makeCow(x+(Math.random()-.5)*4,h+1,z+(Math.random()-.5)*4);c.ar=ar;ar.pool--;mobs.push(c)}}
 function mobTick(dt){if(!surv()){if(mobs.length||arrows.length)clearMobs();return}
- COWT+=dt;spawnTick(dt);for(let i=mobs.length-1;i>=0;i--){const c=mobs[i];if(!c.remote&&Math.hypot(c.x-pos[0],c.z-pos[2])>96){removeMob(c);continue}cowTick(c,dt)}
- if(MP.url&&MP.mobOwner==MP.id){MP.mobNetT-=dt;if(MP.mobNetT<=0){MP.mobNetT=.2;const a=mobs.filter(c=>c.owner==MP.id&&c.eid&&!c.dead).map(c=>({id:c.eid,x:c.x,y:c.y,z:c.z,yaw:c.yaw,hp:c.hp,walk:c.walk}));mpSend({t:'mobs',a})}}}
+ COWT+=dt;spawnTick(dt);for(let i=mobs.length-1;i>=0;i--){const c=mobs[i];if(Math.hypot(c.x-pos[0],c.z-pos[2])>96){removeMob(c);continue}cowTick(c,dt)}}
 function mobAim(){if(!surv()||!mobs.length)return null;const o=[pos[0],pos[1]+eyeH,pos[2]],d=dirv();let best=null,bt=4.3;
  for(const c of mobs){if(c.dead)continue;const lo=[c.x-.7,c.y,c.z-.7],hi=[c.x+.7,c.y+1.5,c.z+.7];let t0=0,t1=bt,ok=true;
   for(let k=0;k<3;k++){if(Math.abs(d[k])<1e-6){if(o[k]<lo[k]||o[k]>hi[k]){ok=false;break}}else{let a=(lo[k]-o[k])/d[k],b=(hi[k]-o[k])/d[k];if(a>b){const q=a;a=b;b=q}if(a>t0)t0=a;if(b<t1)t1=b;if(t0>t1){ok=false;break}}}
   if(!ok||t0>=bt)continue;let clear=true;for(let t=.3;t<t0;t+=.25)if(SOLID[peek(Math.floor(o[0]+d[0]*t),Math.floor(o[1]+d[1]*t),Math.floor(o[2]+d[2]*t),0)]){clear=false;break}
   if(clear){best=c;bt=t0}}
  return best}
-function hitMob(c,dmg,from){if(c.dead)return;if(MP.ws&&MP.url&&c.eid){mpSend({t:'mh',id:c.eid,s:slot});sndFx('cow_hurt',.8);return}
- c.hp-=dmg;c.hurt=.35;c.panic=5;const dx=c.x-from[0],dz=c.z-from[2],l=Math.hypot(dx,dz)||1;c.kx=dx/l*7;c.kz=dz/l*7;if(c.on)c.vy=5;cowShade(c);sndFx('cow_hurt',.8);if(c.hp<=0)killMob(c)}
-function killMob(c){if(MP.ws&&MP.url&&c.eid){mpSend({t:'mh',id:c.eid,s:slot});return}c.dead=.001;if(c.ar)c.ar.rt.push(COWT+COW_REGEN);SV.kills++;if(scoreOpen)scoreboardRender();const n=Math.floor(Math.random()*3);if(n)dropItem(164,n,c.x,c.y+.8,c.z,(Math.random()-.5)*2,3,(Math.random()-.5)*2)}
+function hitMob(c,dmg,from){if(c.dead)return;c.hp-=dmg;c.hurt=.35;c.panic=5;const dx=c.x-from[0],dz=c.z-from[2],l=Math.hypot(dx,dz)||1;c.kx=dx/l*7;c.kz=dz/l*7;if(c.on)c.vy=5;cowShade(c);sndFx('cow_hurt',.8);if(c.hp<=0)killMob(c)}
+function killMob(c){c.dead=.001;if(c.ar)c.ar.rt.push(COWT+COW_REGEN);SV.kills++;if(scoreOpen)scoreboardRender();if(MP.ws&&mode=='peace'){mpSend({t:'mob',k:'cow',x:c.x,y:c.y+.8,z:c.z});return}const n=Math.floor(Math.random()*3);if(n)dropItem(164,n,c.x,c.y+.8,c.z,(Math.random()-.5)*2,3,(Math.random()-.5)*2)}
 function atkTick(dt){atkCd-=dt;if(held!=0||!locked||!surv()||atkCd>0)return;const c=mobAim();if(!c){const q=plAim();if(q){atkCd=.55;swing=1;mpInvFlush();mpSend({t:'hit',to:q.id,s:slot})}return}const s=inv[slot];atkCd=.5;swing=1;hitMob(c,(s&&SWORD_DMG[s.id])||FIST_DMG,pos)}
 /* bow: hold right click to draw (1 s = full power, 21 damage), release to shoot. Arrows come from the inventory (free in Open World). */
 function bowTick(dt){const s=inv[slot],isBow=!!(s&&s.id==BOW_ID);if(held!=2)bowLock=false;
@@ -2460,7 +2409,7 @@ if(locked||isInv||chatOpen||scr=='game'){update(dt);tickEnts(dt);mineTick(dt);fu
  const h=(TOUCH&&!TAPDIR)?null:pray(!!inv[slot]&&inv[slot].id==15);box.visible=!!h;if(h)box.position.set(h.x+.5,h.y+.5,h.z+.5);
  hudMon(t,ck);cbUpdate();
  $('h3').textContent=fly?'Flying':'';
- partTick(dt);dayTick();handLight(dt);playerLight(dt);mpFrame(dt);updClouds();renderer.clear();renderer.render(scene,camera);if(scr=='game'&&(hand.visible||fpArm.visible)){hcam.aspect=camera.aspect;hcam.updateProjectionMatrix();renderer.clearDepth();renderer.render(hs,hcam)}}
+ partTick(dt);dayTick();handLight(dt);mpFrame(dt);updClouds();renderer.clear();renderer.render(scene,camera);if(scr=='game'&&(hand.visible||fpArm.visible)){hcam.aspect=camera.aspect;hcam.updateProjectionMatrix();renderer.clearDepth();renderer.render(hs,hcam)}}
 /* ---------- loading screen ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),LOAD={id:0};
 const loadSet=(a,b,p)=>{$('lstep').textContent=a;$('lsub').textContent=b||'';$('lfill').style.width=Math.round(Math.max(0,Math.min(1,p))*100)+'%'};
@@ -2479,7 +2428,7 @@ async function beginGame(url,lb){const id=++LOAD.id,live=()=>LOAD.id==id;
  else{if(signed()){loadSet('Loading world changes','Fetching your saved world...',.15);
    try{save=await soloFetch()}catch(e){if(live())abortLoad('Could not load your saved game. Check your connection and try again.');return}
    if(!live())return}
-  setSeed(save?(save.seed===undefined?0:save.seed):newSeed());if(save&&Number.isFinite(save.time)&&save.time>=0&&save.time<DAYSEC*2)todOff=save.time-Date.now()/1000;else if(!save)todOff=DAYSEC*.5-(Date.now()/1000)%(DAYSEC*2);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];
+  setSeed(save?(save.seed===undefined?0:save.seed):newSeed());pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2];
   if(save)try{soloApplyWorld(save)}catch(e){console.error(e);return abortLoad('Your saved world could not be read.')}}
  loadSet('Loading player info','Inventory, skin and position...',.5);await sleep(200);if(!live())return;
  if(save)try{soloApplyPlayer(save)}catch(e){console.error(e)}
