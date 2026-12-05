@@ -4,7 +4,7 @@
 // - Chat (1.5s cooldown), per-account saves (position, inventory, skin)
 // - Per-lobby world seed; on join only NEARBY world edits are sent, the rest is sent per chunk column on request ("need")
 // - /lobbies?mode=open|peace lists lobbies with players (used by the Play button)
-const MAX=20,NEAR=8,SAFE_CH=1,RESET_MS=5*864e5,NAME=/^[A-Za-z_]{1,12}$/,JWK='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const MAX=20,NEAR=8,SAFE_CH=0,RESET_MS=5*864e5,NAME=/^[A-Za-z_]{1,12}$/,JWK='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const REACH=12,MAXV=80,MAXVY=100; // anti-cheat limits: block reach (blocks), max horizontal / vertical speed (blocks per second)
 const LIM={p:[40,60],b:[25,50],need:[5,10],inv:[6,12],ch:[6,12],sk:[.5,3],tpr:[1,2],tpa:[2,4],bs:[12,20],brk:[12,24],hit:[2.6,4],eat:[1.2,2],sd:[4,8],respawn:[1,2],mob:[1.5,3]}; // per message type: [refill per second, burst]
 function bucket(c,k,rate,burst){const n=Date.now(),b=c.bk||(c.bk={}),s=b[k]||(b[k]={t:n,v:burst});s.v=Math.min(burst,s.v+(n-s.t)*rate/1000);s.t=n;if(s.v<1)return false;s.v--;return true}
@@ -482,6 +482,7 @@ export class Lobby{
     this.send(t,{t:'dmg',d:dmg,hp:Math.max(0,t.hp-dmg),by:c.id,name:c.name,k:[dx/dl*5,4,dz/dl*5]});
     this.all({t:'hurt',id:t.id},t);this.hurt(t,dmg,c)}
   onRespawn(c){if(!this.surv()){return}const now=Date.now();
+    if(c.dead&&now-(c.deadAt||0)<2500)return;
     if(c.dead||now-(c.combat||0)>10000){c.dead=false;c.hp=100;c.pk=false;c.prot=now+4000;this.send(c,{t:'respawn',hp:100})}}
   onMob(c,m){if(!this.surv()||c.dead||m.k!='cow'||![m.x,m.y,m.z].every(Number.isFinite))return;
     const n=Date.now(),w=(c.mobs||(c.mobs=[])).filter(t=>n-t<300000);if(w.length>=14||(c.x-m.x)**2+(c.z-m.z)**2>60*60){c.mobs=w;return}w.push(n);c.mobs=w;
