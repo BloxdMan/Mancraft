@@ -6,7 +6,7 @@
 // - /lobbies?mode=open|peace lists lobbies with players (used by the Play button)
 const MAX=20,NEAR=8,SAFE_CH=0,RESET_MS=5*864e5,NAME=/^[A-Za-z_]{1,12}$/,JWK='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const REACH=12,MAXV=80,MAXVY=100; // anti-cheat limits: block reach (blocks), max horizontal / vertical speed (blocks per second)
-const LIM={p:[40,60],b:[25,50],need:[5,10],inv:[6,12],ch:[6,12],sk:[.5,3],tpr:[1,2],tpa:[2,4],bs:[12,20],brk:[12,24],hit:[2.6,4],eat:[1.2,2],sd:[4,8],respawn:[1,2],mob:[1.5,3]}; // per message type: [refill per second, burst]
+const LIM={p:[40,60],b:[25,50],need:[5,10],inv:[6,12],ch:[6,12],sk:[.5,3],tpr:[1,2],tpa:[2,4],bs:[12,20],brk:[12,24],hit:[2.6,4],eat:[1.2,2],sd:[4,8],respawn:[1,2],drop:[3,6],pick:[8,16],hitc:[3,5]}; // per message type: [refill per second, burst]
 function bucket(c,k,rate,burst){const n=Date.now(),b=c.bk||(c.bk={}),s=b[k]||(b[k]={t:n,v:burst});s.v=Math.min(burst,s.v+(n-s.t)*rate/1000);s.t=n;if(s.v<1)return false;s.v--;return true}
 const RANKS=['bt','yt'],CAPES=['beta','discord']; // must match RANKS / CAPES in index.html
 async function loadProfile(uid,tok,env){try{
@@ -155,7 +155,7 @@ function* genG(cx,cy,cz){
     if((X-px)**2+(Y-py)**2*1.3+(Z-pz)**2<=r*r){const i=((Y-oy)*32+(Z-oz))*32+(X-ox);if(d[i]&&d[i]!=5&&d[i]!=14&&d[i]!=88)d[i]=0}}}
  return d}
 function gen(cx,cy,cz){const g=genG(cx,cy,cz);let r;do{r=g.next()}while(!r.done);return r.value}
-return{gen,setSeed(s){SEEDX=s?(Math.imul(s,0x9E3779B1)|0)||1:0;VCK.fill(0);COLG.clear();GEN.clear();cols.clear();chunks.clear();MC.clear();PC.clear()},trim(){if(cols.size>1500)cols.clear();if(MC.size>5000)MC.clear();if(PC.size>5000)PC.clear();if(COLG.size>200)COLG.clear()}}}
+return{gen,colH,setSeed(s){SEEDX=s?(Math.imul(s,0x9E3779B1)|0)||1:0;VCK.fill(0);COLG.clear();GEN.clear();cols.clear();chunks.clear();MC.clear();PC.clear()},trim(){if(cols.size>1500)cols.clear();if(MC.size>5000)MC.clear();if(PC.size>5000)PC.clear();if(COLG.size>200)COLG.clear()}}}
 // ===================== game rules (server side) =====================
 // The server is authoritative for everything that matters in survival ("peace") lobbies:
 //  - blocks are only removed through a request ("brk"); the server checks reach, claims, the real block (it runs the same terrain generator as the client),
@@ -229,37 +229,55 @@ const mergeLoot=l=>{const m={};for(const[id,n]of l)m[id]=(m[id]||0)+n;return Obj
 // ---- terrain access (generated blocks + player edits) ----
 class World{constructor(seed,edits){this.g=makeGen();this.g.setSeed(seed);this.edits=edits;this.ch=new Map()}
   base(x,y,z){if(y<0||y>191)return 0;const k=(x>>5)+','+(y>>5)+','+(z>>5);let c=this.ch.get(k);if(!c){c=this.g.gen(x>>5,y>>5,z>>5);this.ch.set(k,c);if(this.ch.size>96)this.ch.delete(this.ch.keys().next().value);this.g.trim()}return c[((y&31)*32+(z&31))*32+(x&31)]}
-  get(x,y,z){const e=this.edits[x+','+y+','+z];return e?e[0]:this.base(x,y,z)}}
+  get(x,y,z){const e=this.edits[x+','+y+','+z];return e?e[0]:this.base(x,y,z)}
+  colH(cx,cz){return this.g.colH(cx,cz)}}
+const shardKey=k=>{const p=k.split(',');return'e:'+(p[0]>>5)+','+(p[2]>>5)+','+(p[1]>>4)};
+const solidB=b=>{if(!b)return false;const k=KIND(b);return k=='cube'||k=='leaf'};
+const COW_AREA=128,COW_POOL=6,COW_REGEN=300000,COW_MAX=7;
 
 export class Lobby{
-  constructor(st,env){this.st=st;this.env=env;this.S=new Map();this.P=new Map();this.n=1;this.dirty=false;this.col=new Map();this.info=null;this.tps=new Map();this.D=null;
+  constructor(st,env){this.st=st;this.env=env;this.S=new Map();this.P=new Map();this.n=1;this.col=new Map();this.shards=new Map();this.dirtyE=new Set();this.dirtyC=new Set();this.info=null;this.tps=new Map();this.D=null;
+    this.drops=new Map();this.dn=1;this.cows=new Map();this.cn=1;this.cowAreas=new Map();this.cowTk=0;this.legacy=false;
     this.ready=st.blockConcurrencyWhile(async()=>{
-      this.edits=(await st.storage.get('edits'))||{};this.chests=(await st.storage.get('chests'))||{};
-      for(const k in this.edits)this.index(k);
+      // the world is stored in small pieces (one key per 32x32x16 block region, one per chest) so only what changed is written
+      this.edits={};this.chests={};
+      for(const[,v]of await st.storage.list({prefix:'e:'}))for(const k in v)this.edits[k]=v[k];
+      for(const[k,v]of await st.storage.list({prefix:'c:'}))this.chests[k.slice(2)]=v;
+      const oldE=await st.storage.get('edits'),oldC=await st.storage.get('chests'); // worlds saved by the previous version
+      if(oldE||oldC){this.legacy=true;if(oldE)Object.assign(this.edits,oldE);if(oldC)Object.assign(this.chests,oldC);for(const k in this.chests)this.dirtyC.add(k)}
+      for(const k in this.edits){this.index(k);if(this.legacy)this.dirtyE.add(shardKey(k))}
       let seed=await st.storage.get('seed');
       if(seed===undefined){seed=Object.keys(this.edits).length?0:(crypto.getRandomValues(new Int32Array(1))[0]||1);await st.storage.put('seed',seed)} // old worlds (edits but no seed) keep the legacy seed 0
       this.seed=seed;this.W=new World(seed,this.edits);this.spawn=(await st.storage.get('spawn'))||null;
       let lr=await st.storage.get('lastReset');if(lr===undefined){lr=Date.now();await st.storage.put('lastReset',lr)} // hidden: never sent to clients
       this.lastReset=lr;
       this.claims=new Map(Object.entries((await st.storage.get('claims'))||{}))});
-    setInterval(()=>this.flush(),10000);setInterval(()=>this.report(),60000);setInterval(()=>this.tick(),1000)}
+    setInterval(()=>this.flushWorld(),20000);setInterval(()=>this.report(),60000);setInterval(()=>this.tick(),1000);setInterval(()=>this.cowSim(),100)}
   surv(){return!!this.info&&this.info.mode=='peace'}
   safe(x,z){return!!this.spawn&&Math.abs((x>>5)-(this.spawn[0]>>5))<=SAFE_CH&&Math.abs((z>>5)-(this.spawn[1]>>5))<=SAFE_CH}
   // Every 5 days all player edits inside the reset area (32-block chunks -13..12, same as the client) are removed
   async maybeReset(){const now=Date.now();if(now-this.lastReset<RESET_MS)return;this.lastReset=now;await this.st.storage.put('lastReset',now);
-    for(let cx=-13;cx<=12;cx++)for(let cz=-13;cz<=12;cz++){const k=cx+','+cz,s=this.col.get(k);if(!s)continue;for(const e of s)delete this.edits[e];this.col.delete(k)}
-    for(const k of Object.keys(this.chests)){const p=k.split(',');if(!p.length||p.length<3)continue;const cx=Number(p[0])>>5,cz=Number(p[2])>>5;if(cx>=-13&&cx<=12&&cz>=-13&&cz<=12)delete this.chests[k]}
+    for(let cx=-13;cx<=12;cx++)for(let cz=-13;cz<=12;cz++){const k=cx+','+cz,s=this.col.get(k);if(!s)continue;for(const e of s){delete this.edits[e];const sk=shardKey(e);this.dirtyE.add(sk);const sh=this.shards.get(sk);if(sh)sh.delete(e)}this.col.delete(k)}
+    for(const k of Object.keys(this.chests)){const p=k.split(',');if(!p.length||p.length<3)continue;const cx=Number(p[0])>>5,cz=Number(p[2])>>5;if(cx>=-13&&cx<=12&&cz>=-13&&cz<=12){delete this.chests[k];this.dirtyC.add(k)}}
     {let cc=0;for(const col of [...this.claims.keys()]){const p=col.split(',').map(Number);if(p[0]>=-13&&p[0]<=12&&p[1]>=-13&&p[1]<=12){this.claims.delete(col);this.all({t:'unclaim',c:col});cc++}}if(cc)await this.saveClaims()}
-    this.dirty=true;this.all({t:'reset'})}
+    this.all({t:'reset'})}
   saveClaims(){return this.st.storage.put('claims',Object.fromEntries(this.claims))}
   deny(c,m){this.send(c,{t:'deny',m})}
-  index(k){const c=colKey(k);let s=this.col.get(c);if(!s)this.col.set(c,s=new Set());s.add(k)}
+  index(k){const c=colKey(k);let s=this.col.get(c);if(!s)this.col.set(c,s=new Set());s.add(k);const sk=shardKey(k);let h=this.shards.get(sk);if(!h)this.shards.set(sk,h=new Set());h.add(k)}
   entriesFor(cols){const out=[];for(const[cx,cz]of cols){if(!Number.isInteger(cx)||!Number.isInteger(cz))continue;const s=this.col.get(cx+','+cz);if(!s)continue;for(const k of s){const v=this.edits[k];out.push([...k.split(',').map(Number),v[0],v[1]])}}return out}
   sendEdits(c,list){for(let i=0;i<list.length;i+=3000)this.send(c,{t:'edits',e:list.slice(i,i+3000)})}
   liveCount(){let n=0;for(const c of this.S.values())if(c.live)n++;return n}
   report(){if(!this.info)return;try{this.env.REG.get(this.env.REG.idFromName('main')).fetch('https://registry/report',{method:'POST',body:JSON.stringify({...this.info,count:this.liveCount()})})}catch(e){}}
-  async flush(){await this.maybeReset();if(this.dirty){this.dirty=false;await this.st.storage.put({edits:this.edits,chests:this.chests})}
-    for(const c of this.S.values())await this.saveP(c)}
+  // world: only the changed pieces are written, at most every 20 s (and when the last player leaves)
+  async flushWorld(){await this.maybeReset();const put={},del=[];
+    for(const sk of this.dirtyE){const set=this.shards.get(sk);if(!set||!set.size){del.push(sk);this.shards.delete(sk);continue}const o={};for(const ek of set){const e=this.edits[ek];if(e)o[ek]=e}put[sk]=o}
+    for(const ck of this.dirtyC){const a=this.chests[ck];if(a)put['c:'+ck]=a;else del.push('c:'+ck)}
+    this.dirtyE.clear();this.dirtyC.clear();
+    const ks=Object.keys(put);for(let i=0;i<ks.length;i+=100){const part={};for(const k of ks.slice(i,i+100))part[k]=put[k];await this.st.storage.put(part)}
+    for(let i=0;i<del.length;i+=100)await this.st.storage.delete(del.slice(i,i+100));
+    if(this.legacy){this.legacy=false;await this.st.storage.delete(['edits','chests'])}}
+  // players: saved when their inventory / skin changed (at most once per 3 s per player) and when they leave. Idle players cost nothing.
+  markP(c){c.pd=true;if(c.saveT)return;const wait=Math.max(0,3000-(Date.now()-(c.savedAt||0)));c.saveT=setTimeout(async()=>{c.saveT=0;if(c.pd){c.pd=false;c.savedAt=Date.now();await this.saveP(c)}},wait)}
   async saveP(c){if(!c.uid||!c.live)return;await this.st.storage.put('u:'+c.uid,{x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,inv:c.inv,ar:c.ar,skin:c.skin})}
   send(c,o){try{c.ws.send(JSON.stringify(o))}catch(e){}}
   all(o,except){for(const c of this.S.values())if(c!==except&&c.live)this.send(c,o)}
@@ -297,16 +315,15 @@ export class Lobby{
     for(const id in L.spend){if(L.spendT&&L.spendT[id]&&now-L.spendT[id]>15000&&L.spend[id]>0){const n=L.spend[id];L.spend[id]=0;this.takeBack(c,+id,n,true)}}}
   strike(c,why){const L=c.L,n=Date.now();L.bad=(n-L.bt>600000?0:L.bad)+1;L.bt=n;console.log('[anti-cheat] '+c.name+' '+why+' strike '+L.bad);if(L.bad>=8)c.ws.close(4012,'inventory')}
   // remove n of an item the player was not allowed to have and tell the client the real inventory
-  takeBack(c,id,n,spent){const inv=c.inv.map(v=>v?[v[0],v[1]]:0),ar=(c.ar||zeroAr()).map(v=>v?[v[0],v[1]]:0);
-    for(let i=45;i>=0&&n>0;i--)if(inv[i]&&inv[i][0]==id){const t=Math.min(n,inv[i][1]);inv[i][1]-=t;n-=t;if(!inv[i][1])inv[i]=0}
-    for(let i=0;i<4&&n>0;i++)if(ar[i]&&ar[i][0]==id){ar[i]=0;n--}
-    c.inv=inv;c.ar=ar;c.L.held=tot(inv,ar);this.send(c,{t:'invset',a:inv,ar,m:spent?'Inventory updated by the server.':'Some items were removed (they could not be verified).'});this.armorCast(c)}
-  chestBack(c,id,n){for(const k of Object.keys(this.chests)){const a=this.chests[k];let ch=false;for(let i=35;i>=0&&n>0;i--)if(a[i]&&a[i].id==id){const t=Math.min(n,a[i].n);a[i].n-=t;n-=t;if(!a[i].n)a[i]=null;ch=true}if(ch){this.dirty=true;this.all({t:'ch',k,a})}if(n<=0)break}}
-  fullSync(c,m){this.send(c,{t:'invset',a:c.inv,ar:c.ar,m})}
+  takeBack(c,id,n,spent){const inv=c.inv.map(v=>v?[v[0],v[1]]:0),ar=(c.ar||zeroAr()).map(v=>v?[v[0],v[1]]:0);let left=n;
+    for(let i=45;i>=0&&left>0;i--)if(inv[i]&&inv[i][0]==id){const t=Math.min(left,inv[i][1]);inv[i][1]-=t;left-=t;if(!inv[i][1])inv[i]=0}
+    for(let i=0;i<4&&left>0;i++)if(ar[i]&&ar[i][0]==id){ar[i]=0;left--}
+    c.inv=inv;c.ar=ar;c.L.held=tot(inv,ar);this.send(c,{t:'take',id,n,m:spent?'Inventory updated by the server.':'Some items were removed (they could not be verified).'});this.armorCast(c)}
+  chestBack(c,id,n){for(const k of Object.keys(this.chests)){const a=this.chests[k];let ch=false;for(let i=35;i>=0&&n>0;i--)if(a[i]&&a[i].id==id){const t=Math.min(n,a[i].n);a[i].n-=t;n-=t;if(!a[i].n)a[i]=null;ch=true}if(ch){this.dirtyC.add(k);this.all({t:'ch',k,a})}if(n<=0)break}}
 
-  tick(){const now=Date.now();for(const c of this.S.values()){if(!c.live||!c.L)continue;if(this.surv())this.audit(c)}for(const[k,e]of this.tps)if(e<now)this.tps.delete(k)}
+  tick(){const now=Date.now();for(const d of [...this.drops.values()])if(d.exp<now)this.removeDrop(d.i);for(const c of this.S.values()){if(!c.live||!c.L)continue;if(this.surv())this.audit(c)}for(const[k,e]of this.tps)if(e<now)this.tps.delete(k)}
   resync(c,x,y,z){const e=this.edits[x+','+y+','+z],b=e?e[0]:this.W.get(x,y,z),o={t:'b',x,y,z,b};if(e&&e[1]!==undefined)o.d=e[1];this.send(c,o)}
-  setBlock(x,y,z,b,d,except){const k=x+','+y+','+z;this.edits[k]=d===undefined?[b]:[b,d];if(b!=47&&this.chests[k])delete this.chests[k];this.index(k);this.dirty=true;const o={t:'b',x,y,z,b};if(d!==undefined)o.d=d;this.all(o,except)}
+  setBlock(x,y,z,b,d,except){const k=x+','+y+','+z;this.edits[k]=d===undefined?[b]:[b,d];if(b!=47&&this.chests[k]){delete this.chests[k];this.dirtyC.add(k)}this.index(k);this.dirtyE.add(shardKey(k));const o={t:'b',x,y,z,b};if(d!==undefined)o.d=d;this.all(o,except)}
   // returns a message when the player may not change blocks here (spawn protection, claims of other players)
   guard(c,x,z,b){if(this.safe(x,z))return'This area is protected.';
     for(const v of this.claims.values())if(v.o!==c.uid&&Math.abs(x-v.x)<=32&&Math.abs(z-v.z)<=32)return b==126?'This area is owned by '+v.n+'.':'This area is claimed by '+v.n+'.';return''}
@@ -319,7 +336,7 @@ export class Lobby{
     b.addEventListener('message',e=>this.msg(c,e.data));
     b.addEventListener('close',()=>this.drop(c));b.addEventListener('error',()=>this.drop(c));
     return new Response(null,{status:101,webSocket:a})}
-  async drop(c){if(this.P.delete(c.id))return;if(!this.S.delete(c.id))return;if(c.live){await this.saveP(c);this.all({t:'leave',id:c.id});this.all({t:'sys',m:c.name+' left the game'});this.report()}}
+  async drop(c){if(this.P.delete(c.id))return;if(!this.S.delete(c.id))return;if(c.live){if(c.saveT){clearTimeout(c.saveT);c.saveT=0}await this.saveP(c);this.all({t:'leave',id:c.id});this.all({t:'sys',m:c.name+' left the game'});this.report();if(!this.liveCount())this.flushWorld()}}
   async hi(c,m){
     if(c.busy)return;c.busy=true;
     if(m.v!==2)return c.ws.close(4013,'update'); // old page: needs the new index.html
@@ -336,7 +353,7 @@ export class Lobby{
     else{c.inv=Array(46).fill(0);c.ar=zeroAr()}
     c.L={held:tot(c.inv,c.ar),off:{},oweP:{},oweC:{},spend:{},spendT:{},bad:0,bt:0};c.arKey=this.arIds(c).join();
     const ncx=Math.floor((me&&Number.isFinite(me.x)?me.x:0)/32),ncz=Math.floor((me&&Number.isFinite(me.z)?me.z:0)/32);
-    this.send(c,{t:'init',v:2,id:c.id,seed:this.seed,spawn:this.spawn,claims:[...this.claims.entries()].map(([k,v])=>({c:k,...v})),near:{cx:ncx,cz:ncz,r:NEAR},players:[...this.S.values()].filter(o=>o.live).map(o=>this.pub(o)),chests:this.chests,me:me&&{x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:me.pitch,inv:c.inv,ar:c.ar,skin:me.skin}});
+    this.send(c,{t:'init',v:2,id:c.id,seed:this.seed,spawn:this.spawn,claims:[...this.claims.entries()].map(([k,v])=>({c:k,...v})),near:{cx:ncx,cz:ncz,r:NEAR},players:[...this.S.values()].filter(o=>o.live).map(o=>this.pub(o)),chests:this.chests,drops:[...this.drops.values()].map(d=>({i:d.i,id:d.item,n:d.n,x:d.x,y:d.ly,z:d.z})),me:me&&{x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:me.pitch,inv:c.inv,ar:c.ar,skin:me.skin}});
     const cols=[];for(let a=-NEAR;a<=NEAR;a++)for(let b=-NEAR;b<=NEAR;b++)cols.push([ncx+a,ncz+b]);
     this.sendEdits(c,this.entriesFor(cols));
     this.send(c,{t:'ready'})}
@@ -361,16 +378,19 @@ export class Lobby{
     case'sd':this.onSelfDamage(c,m);break;
     case'hit':this.onHit(c,m);break;
     case'respawn':this.onRespawn(c);break;
-    case'mob':this.onMob(c,m);break;
+    case'drop':this.onDrop(c,m);break;
+    case'pick':this.onPick(c,m);break;
+    case'hitc':this.onHitCow(c,m);break;
     case'tpr':this.onTpr(c,m);break;
     case'tpa':this.onTpa(c,m);break;
     case'c':{const t=String(m.m||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120),n=Date.now();if(!t||n-c.last<1500)return;c.last=n;this.all({t:'c',id:c.id,name:c.name,m:t,rank:c.rank||''});break}
     }}
 
   onInv(c,m){const a=okInv(m.a);if(!a)return;const ar=m.ar===undefined?(c.ar||zeroAr()):okAr(m.ar);
-    if(!ar){this.fullSync(c,'Invalid armor.');return}
-    if(!this.surv()||!c.L){c.inv=a;c.ar=ar;if(c.L)c.L.held=tot(a,ar);this.armorCast(c);return}
-    this.ledger(c,a,ar)}
+    if(!ar){this.deny(c,'Invalid armor.');return}
+    const before=JSON.stringify([c.inv,c.ar]);
+    if(!this.surv()||!c.L){c.inv=a;c.ar=ar;if(c.L)c.L.held=tot(a,ar);this.armorCast(c)}else this.ledger(c,a,ar);
+    if(JSON.stringify([c.inv,c.ar])!==before)this.markP(c)}
   onPos(c,m){const n=Date.now();
     if(![m.x,m.y,m.z,m.yaw,m.pitch].every(Number.isFinite)||!num(m.y,-100,400)||!num(m.x,-1e6,1e6)||!num(m.z,-1e6,1e6))return;
     if(c.dead)return; // dead players are frozen until they respawn
@@ -378,11 +398,11 @@ export class Lobby{
       if(Math.hypot(m.x-c.x,m.z-c.z)>MAXV*dt+6||Math.abs(m.y-c.y)>MAXVY*dt+6){ // too fast: one free jump (teleport) per 2.5s, more count as strikes
         if(n-(c.tpAt||0)>2500)c.tpAt=n;else{c.strikes=(n-(c.sT||0)>30000?0:c.strikes||0)+1;c.sT=n;if(c.strikes>=6){c.ws.close(4010,'speed');return}}}}
     c.pk=true;c.pt=n;
-    if(Number.isInteger(m.k))c.kills=Math.max(0,Math.min(1000000,m.k));
+    if(!this.surv()&&Number.isInteger(m.k))c.kills=Math.max(0,Math.min(1000000,m.k)); // in survival the server counts kills itself
     Object.assign(c,{x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,h:m.h|0,c:m.c?1:0});this.all({t:'p',id:c.id,x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:m.pitch,h:m.h|0,c:m.c?1:0,sw:m.sw?1:0,k:c.kills},c)}
 
   // ---------------- mining ----------------
-  onMineStart(c,m){if(![m.x,m.y,m.z].every(Number.isInteger))return;c.mine={x:m.x,y:m.y,z:m.z,t:Date.now()}}
+  onMineStart(c,m){if(![m.x,m.y,m.z].every(Number.isInteger))return;c.mine={x:m.x,y:m.y,z:m.z,s:m.s|0,t:Date.now()}}
   brkNo(c,m,why){this.send(c,{t:'brk',q:m.q|0,ok:0,x:m.x,y:m.y,z:m.z,m:why});if(Number.isInteger(m.x)&&Number.isInteger(m.y)&&Number.isInteger(m.z))this.resync(c,m.x,m.y,m.z)}
   async onBreak(c,m){
     if(![m.x,m.y,m.z].every(Number.isInteger)||!num(m.y,0,191)||!num(m.x,-1e6,1e6)||!num(m.z,-1e6,1e6))return;
@@ -393,23 +413,24 @@ export class Lobby{
     if(!b||b==14||b==88||(b==5&&surv))return this.brkNo(c,m,'');
     const tid=surv?this.slotItem(c,m.s):0;
     if(surv){const need=Math.max(.06,(D.HD[b]||0)*.5/toolMul(D,b,tid)),mn=c.mine,el=mn&&mn.x==m.x&&mn.y==m.y&&mn.z==m.z?(Date.now()-mn.t)/1e3:0;
+      if(mn&&mn.x==m.x&&mn.y==m.y&&mn.z==m.z&&mn.s!==(m.s|0))return this.brkNo(c,m,'') // the item was switched while mining: the client starts over
       if(need>.3&&el<need*.7-.3)return this.brkNo(c,m,'Mining too fast.')}
     const plan=breakPlan(D,this.W,m.x,m.y,m.z,tid,Math.random);
     const loot=surv?mergeLoot(plan.loot):[];
-    if(surv){for(const[id,n]of loot)this.credit(c,id,n);
-      if(plan.b==47){const k=m.x+','+m.y+','+m.z,a=this.chests[k];if(a)for(const s of a)if(s)this.credit(c,s.id,s.n)}}
+    if(surv){for(const[id,n]of loot)this.spawnDrop(id,n,m.x+.5,m.y+.5,m.z+.5,(Math.random()-.5)*2,3,(Math.random()-.5)*2,400);
+      if(plan.b==47){const k=m.x+','+m.y+','+m.z,a=this.chests[k];if(a)for(const s of a)if(s)this.spawnDrop(s.id,s.n,m.x+.5,m.y+.5,m.z+.5,(Math.random()-.5)*2,3,(Math.random()-.5)*2,400)}}
     for(const[x,y,z]of plan.rm){
       if(plan.b==126){const col=(x>>5)+','+(z>>5),cl=this.claims.get(col);if(cl&&cl.x==x&&cl.y==y&&cl.z==z){this.claims.delete(col);await this.saveClaims();this.all({t:'unclaim',c:col})}}
       this.setBlock(x,y,z,0,undefined,c)}
-    c.mine=null;this.send(c,{t:'brk',q:m.q|0,ok:1,x:m.x,y:m.y,z:m.z,b:plan.b,l:loot,r:plan.rm})}
+    c.mine=null;this.send(c,{t:'brk',q:m.q|0,ok:1,x:m.x,y:m.y,z:m.z,b:plan.b,r:plan.rm})}
 
   // ---------------- placing and other block changes ----------------
   async onBlock(c,m){
     if(!Number.isInteger(m.x)||!Number.isInteger(m.z)||!Number.isInteger(m.y)||!num(m.y,0,191)||!num(m.x,-1e6,1e6)||!num(m.z,-1e6,1e6)||!Number.isInteger(m.b)||!num(m.b,0,255))return;
-    const no=why=>{if(why)this.deny(c,why);this.resync(c,m.x,m.y,m.z);if(this.surv())this.fullSync(c)};
+    const no=why=>{if(why)this.deny(c,why);this.resync(c,m.x,m.y,m.z);if(m.b>0&&m.c!==1)this.send(c,{t:'undo',x:m.x,y:m.y,z:m.z})};
     if(c.dead)return no('You are dead.');
     if(!this.near(c,m.x,m.y,m.z,REACH))return no('That block is too far away.');
-    const why=this.guard(c,m.x,m.z,m.b);if(why){if(this.safe(m.x,m.z)){this.resync(c,m.x,m.y,m.z);if(this.surv())this.fullSync(c);return}return no(why)}
+    const why=this.guard(c,m.x,m.z,m.b);if(why)return no(why);
     const D=this.D,W=this.W,cur=W.get(m.x,m.y,m.z),surv=this.surv(),L=c.L;let spendId=0,grant=0;const now=Date.now();
     if(m.b==0){ // the only removal that is not a "brk" request: picking up water / lava with a bucket
       if(cur!=14&&cur!=88)return no('Break blocks by mining them.');
@@ -448,11 +469,11 @@ export class Lobby{
     if(this.surv()&&c.L){const o=tot((this.chests[m.k]||[]).map(s=>s?[s.id,s.n]:0)),n=tot(a.map(s=>s?[s.id,s.n]:0)),L=c.L;
       for(const k of new Set([...Object.keys(o),...Object.keys(n)])){const id=+k,d=(n[id]||0)-(o[id]||0);
         if(d<0)this.credit(c,id,-d);else if(d>0){let r=d;const t=Math.min(L.off[id]||0,r);if(t){L.off[id]-=t;r-=t}if(r)this.owe(L.oweC,id,r)}}}
-    this.chests[m.k]=a;this.dirty=true;this.all({t:'ch',k:m.k,a},c)}
+    this.chests[m.k]=a;this.dirtyC.add(m.k);this.all({t:'ch',k:m.k,a},c)}
 
   // ---------------- skins, teleports, chat-like requests ----------------
   onSkin(c,m){const s=okSkin(m.skin);if(!s||(s.u&&!pngOK(s.u))){this.send(c,{t:'sk',ok:0,q:m.q|0,m:'That skin was rejected.'});return}
-    c.skin=s;c.cape=okCape(c,m.cape);this.send(c,{t:'sk',ok:1,q:m.q|0,skin:s,cape:c.cape});this.all({t:'sk',id:c.id,skin:s,cape:c.cape},c)}
+    c.skin=s;c.cape=okCape(c,m.cape);this.markP(c);this.send(c,{t:'sk',ok:1,q:m.q|0,skin:s,cape:c.cape});this.all({t:'sk',id:c.id,skin:s,cape:c.cape},c)}
   onTpr(c,m){const t=this.S.get(m.to),n=Date.now();if(!t||!t.live||t===c||c.dead||t.dead)return;
     if(n-(c.lastTpr||0)<5000)return;if(this.surv()&&n-Math.max(c.combat||0,t.combat||0)<10000){this.deny(c,'You cannot teleport right after a fight.');return}
     c.lastTpr=n;this.tps.set(c.id+'>'+t.id,n+60000);this.send(t,{t:'tpr',from:c.id,name:c.name})}
@@ -471,7 +492,7 @@ export class Lobby{
   defense(t){let d=0;for(const s of t.ar||[])if(s&&ARMOR[s[0]]&&this.usable(t,s[0]))d+=ARMOR[s[0]].d;return d}
   hurt(t,dmg,by){if(t.dead)return;t.hp=Math.max(0,t.hp-dmg);
     if(t.hp>0)return;t.dead=true;t.deadAt=Date.now();t.pk=false;this.send(t,{t:'died',by:by?by.id:0,name:by?by.name:''});
-    this.all({t:'sys',m:by?t.name+' was slain by '+by.name:t.name+' died'});if(by){by.kills=Math.min(1e6,(by.kills||0)+1)}}
+    this.all({t:'sys',m:by?t.name+' was slain by '+by.name:t.name+' died'});if(by){by.kills=Math.min(1e6,(by.kills||0)+1);this.send(by,{t:'k',n:by.kills})}}
   onHit(c,m){if(!this.surv()||c.dead||!c.pk)return;const t=this.S.get(m.to),now=Date.now();if(!t||!t.live||t===c||t.dead)return;
     if(this.safe(c.x>>0,c.z>>0)||this.safe(t.x>>0,t.z>>0)){this.deny(c,'PvP is disabled at spawn.');return}
     if(now<(t.prot||0)||now<(c.prot||0))return;
@@ -484,7 +505,58 @@ export class Lobby{
   onRespawn(c){if(!this.surv()){return}const now=Date.now();
     if(c.dead&&now-(c.deadAt||0)<2500)return;
     if(c.dead||now-(c.combat||0)>10000){c.dead=false;c.hp=100;c.pk=false;c.prot=now+4000;this.send(c,{t:'respawn',hp:100})}}
-  onMob(c,m){if(!this.surv()||c.dead||m.k!='cow'||![m.x,m.y,m.z].every(Number.isFinite))return;
-    const n=Date.now(),w=(c.mobs||(c.mobs=[])).filter(t=>n-t<300000);if(w.length>=14||(c.x-m.x)**2+(c.z-m.z)**2>60*60){c.mobs=w;return}w.push(n);c.mobs=w;
-    const k=Math.floor(Math.random()*3),l=k?[[164,k]]:[];if(k)this.credit(c,164,k);this.send(c,{t:'loot',x:m.x,y:m.y,z:m.z,l})}
+
+  // ---------------- items lying in the world (everybody sees and can pick them up) ----------------
+  groundY(x,y,z){const fx=Math.floor(x),fz=Math.floor(z);for(let yy=Math.floor(y);yy>=Math.max(0,Math.floor(y)-48);yy--){const b=this.W.get(fx,yy,fz);if(solidB(b))return yy+1;if(b==14||b==88)return yy+1}return null}
+  spawnDrop(item,n,x,y,z,vx,vy,vz,keep){const ly=this.groundY(x,y,z);if(ly===null||!(n>0))return 0;
+    if(this.drops.size>=(keep||400)){const o=this.drops.keys().next().value;this.removeDrop(o)}
+    const d={i:this.dn++,item,n,x,y:ly,z,ly:ly+.15,t:Date.now(),exp:Date.now()+300000,pickAt:Date.now()+700};this.drops.set(d.i,d);
+    this.all({t:'ds',i:d.i,id:item,n,x,y,z,vx:vx||0,vy:vy||0,vz:vz||0});return d.i}
+  removeDrop(i){if(this.drops.delete(i))this.all({t:'dg',i})}
+  // a player throws items (Q / furnace contents): they must really have them
+  onDrop(c,m){if(c.dead||!c.pk)return;const id=m.id|0,n=m.n|0;if(GD.kinds[id]===undefined||n<1||n>999||![m.x,m.y,m.z,m.vx,m.vy,m.vz].every(Number.isFinite))return;
+    if(!this.near(c,m.x-.5,m.y-.5,m.z-.5,8)||Math.hypot(m.vx,m.vy,m.vz)>16)return;
+    if(this.surv()&&c.L){const L=c.L,now=Date.now(),have=(L.off[id]||0)+Math.max(0,(L.held[id]||0)-(L.spend[id]||0)-((L.oweP[id]&&L.oweP[id].n)||0));
+      if(have<n){this.deny(c,'You do not have that item.');return}
+      let rem=n;const t=Math.min(L.off[id]||0,rem);L.off[id]-=t;rem-=t;if(rem){L.spend[id]=(L.spend[id]||0)+rem;L.spendT[id]=now}}
+    const i=this.spawnDrop(id,n,m.x,m.y,m.z,m.vx,m.vy,m.vz,400);const d=this.drops.get(i);if(d)d.pickAt=Date.now()+1500}
+  onPick(c,m){const d=this.drops.get(m.i|0);if(!d||c.dead||!c.pk||Date.now()<d.pickAt)return;
+    if((c.x-d.x)**2+(c.y+.9-d.ly)**2+(c.z-d.z)**2>3.8*3.8)return;
+    this.removeDrop(d.i);if(this.surv()&&c.L)this.credit(c,d.item,d.n);this.send(c,{t:'pickok',i:d.i,id:d.item,n:d.n})}
+
+  // ---------------- cows (simulated here, so everybody sees the same ones) ----------------
+  cowArea(x,z){const k=Math.floor(x/COW_AREA)+','+Math.floor(z/COW_AREA);let a=this.cowAreas.get(k);if(!a)this.cowAreas.set(k,a={pool:COW_POOL,rt:[]});const n=Date.now();for(let i=a.rt.length-1;i>=0;i--)if(a.rt[i]<=n){a.rt.splice(i,1);a.pool++}return a}
+  cowGround(x,y,z){const fx=Math.floor(x),fz=Math.floor(z);for(let yy=Math.floor(y)+2;yy>=Math.floor(y)-4;yy--){const b=this.W.get(fx,yy,fz);if(b==14||b==88)return null;if(solidB(b)){if(solidB(this.W.get(fx,yy+1,fz))||solidB(this.W.get(fx,yy+2,fz)))return null;return yy+1}}return null}
+  cowSim(){if(!this.W||!this.surv())return;const dt=.1;let any=false;for(const p of this.S.values())if(p.live&&!p.dead){any=true;break}
+    if(!any){if(this.cows.size)this.clearCows();return}
+    this.cowTk++;
+    for(const c of [...this.cows.values()]){if(c.dead){c.dead+=dt;if(c.dead>1.3)this.cows.delete(c.id);continue}
+      let near=false;for(const p of this.S.values())if(p.live&&Math.hypot(p.x-c.x,p.z-c.z)<96){near=true;break}
+      if(!near){this.cows.delete(c.id);if(c.ar)c.ar.pool++;continue}
+      this.tickCow(c,dt)}
+    if(this.cowTk%20==0)this.spawnCows();
+    if(this.cowTk%2==0)this.castCows()}
+  clearCows(){for(const c of this.cows.values())if(!c.dead&&c.ar)c.ar.pool++;this.cows.clear()}
+  tickCow(c,dt){c.panic=Math.max(0,c.panic-dt);c.tw-=dt;
+    if(c.tw<=0){if(c.panic>0){c.yaw+=(Math.random()-.5)*1.6;c.walk=1;c.tw=.6+Math.random()}else if(Math.random()<.55){c.yaw=Math.random()*6.283;c.walk=1;c.tw=2+Math.random()*3}else{c.walk=0;c.tw=2+Math.random()*4}}
+    const sp=c.panic>0?3.4:c.walk?1.1:0,vx=-Math.sin(c.yaw)*sp+c.kx,vz=-Math.cos(c.yaw)*sp+c.kz,kd=Math.pow(.02,dt);c.kx*=kd;c.kz*=kd;
+    if(Math.hypot(vx,vz)>.05){const nx=c.x+vx*dt,nz=c.z+vz*dt,g=this.cowGround(nx,c.y,nz);
+      if(g===null||g>c.y+1.1||(c.y-g>3&&c.panic<=0)){c.tw=0;c.kx=c.kz=0}else{c.x=nx;c.z=nz}}
+    const g0=this.cowGround(c.x,c.y,c.z);if(g0!==null)c.y+=(g0-c.y)*Math.min(1,dt*10);else{c.y-=10*dt;if(++c.lost>40){this.cows.delete(c.id);if(c.ar)c.ar.pool++}}
+    if(g0!==null)c.lost=0}
+  spawnCows(){for(const p of this.S.values()){if(!p.live||p.dead)continue;let n=0;for(const c of this.cows.values())if(!c.dead&&Math.hypot(c.x-p.x,c.z-p.z)<96)n++;if(n>=COW_MAX)continue;
+      const a=Math.random()*6.283,r=22+Math.random()*26,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r,fx=Math.floor(x),fz=Math.floor(z),ar=this.cowArea(x,z);if(ar.pool<=0)continue;
+      const h=this.W.colH(fx>>5,fz>>5).h[(fz&31)*32+(fx&31)];if(this.W.get(fx,h,fz)!=1||this.W.get(fx,h+1,fz)!=0||this.W.get(fx,h+2,fz)!=0)continue;
+      const herd=Math.min(ar.pool,1+((Math.random()*3)|0));for(let i=0;i<herd&&n+i<COW_MAX;i++){const cx=x+(Math.random()-.5)*4,cz=z+(Math.random()-.5)*4;
+        this.cows.set(this.cn,{id:this.cn++,x:cx,y:h+1,z:cz,yaw:Math.random()*6.283,hp:40,tw:Math.random()*2,walk:0,panic:0,kx:0,kz:0,dead:0,lost:0,ar});ar.pool--}}}
+  castCows(){for(const p of this.S.values()){if(!p.live)continue;const l=[];for(const c of this.cows.values()){if(c.dead||Math.hypot(c.x-p.x,c.z-p.z)>100)continue;l.push([c.id,+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2),+c.yaw.toFixed(2),c.panic>0?2:c.walk?1:0,c.hp])}
+      if(l.length||p.hadCows){this.send(p,{t:'cows',c:l});p.hadCows=l.length>0}}}
+  onHitCow(c,m){if(!this.surv()||c.dead||!c.pk)return;const cow=this.cows.get(m.i|0),now=Date.now();if(!cow||cow.dead||now-(c.atkT||0)<380)return;
+    if((c.x-cow.x)**2+(c.y+1.6-(cow.y+.8))**2+(c.z-cow.z)**2>5.6*5.6)return;
+    c.atkT=now;const id=this.slotItem(c,m.s),D=this.D,dmg=(id&&D.SWORD[id])||D.FIST;
+    cow.hp-=dmg;cow.panic=5;const dx=cow.x-c.x,dz=cow.z-c.z,l=Math.hypot(dx,dz)||1;cow.kx=dx/l*7;cow.kz=dz/l*7;this.all({t:'cowh',i:cow.id});
+    if(cow.hp>0)return;
+    cow.dead=.001;if(cow.ar)cow.ar.rt.push(now+COW_REGEN);this.all({t:'cowd',i:cow.id});
+    const k=Math.floor(Math.random()*3);if(k)this.spawnDrop(164,k,cow.x,cow.y+.8,cow.z,(Math.random()-.5)*2,3,(Math.random()-.5)*2,400);
+    c.kills=Math.min(1e6,(c.kills||0)+1);this.send(c,{t:'k',n:c.kills})}
 }

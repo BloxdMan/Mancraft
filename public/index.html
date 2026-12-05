@@ -1215,7 +1215,7 @@ function setB0(x,y,z,b){if(y<0||y>191)return;{const ar=chunk(x>>5,y>>5,z>>5),ix=
     not only the ones next to the edited block. They are queued (dc) and rebuilt a few per frame instead of all at once. */
  if(!MENU.on)for(let a=(x-SR)>>5;a<=(x+SR)>>5;a++)for(let b=(y-SR)>>5;b<=(y+SR)>>5;b++){if(b<0||b>5)continue;for(let e=(z-SR)>>5;e<=(z+SR)>>5;e++){const k=a+','+b+','+e;if(!seen.has(k)&&meshes.has(k))dc.add(k)}}}
 
-let SRVAPPLY=false;const EDITS=new Map(),MP={have:new Set(),want:[],name:'',lastInv:'',ws:null,url:'',lobby:'',players:new Map(),id:0,tries:0,ready:false,joined:false,status:'',last:'',lt:0,rt:0};
+let SRVAPPLY=false;const PLQ=[];const EDITS=new Map(),MP={have:new Set(),want:[],name:'',lastInv:'',ws:null,url:'',lobby:'',players:new Map(),id:0,tries:0,ready:false,joined:false,status:'',last:'',lt:0,rt:0};
 const NB6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 function lavaCheck(x,y,z){const b=getB(x,y,z);if(b==88){for(const n of NB6)if(getB(x+n[0],y+n[1],z+n[2])==14){setB(x,y,z,127);return}}else if(b==14)for(const n of NB6){const a=x+n[0],c=y+n[1],d=z+n[2];if(getB(a,c,d)==88)setB(a,c,d,127)}}
 function setB(x,y,z,b){setB0(x,y,z,b);if(b==14||b==88)lavaCheck(x,y,z);if(MP.ws&&!SRVAPPLY&&y>=0&&y<=191)mpSendBlock(x,y,z,b);if(!MP.url&&y>=0&&y<=191){const k=x+','+y+','+z,d=DOORS.get(k);EDITS.set(k,d===undefined?[b]:[b,d])}}
@@ -1522,7 +1522,7 @@ function renderCraftOld(){if(mode!='peace')return;
  const r=result(),res=$('cres');res.className='s res';res.innerHTML=r?slotHtml({id:r[0],n:r[1]}):'';res.onclick=takeRes;$('ctitle').textContent=csize==3?'Crafting Table':'Crafting'}
 function addItem(id,n){for(const s of inv)if(s&&s.id==id&&s.n<ms(id)){const a=Math.min(n,ms(id)-s.n);s.n+=a;n-=a;if(!n)return 0}
  for(let i=0;i<46&&n;i++)if(!inv[i]){const a=Math.min(n,ms(id));inv[i]={id,n:a};n-=a}return n}
-const take=()=>{if(mode=='open')return;const s=inv[slot];if(s&&--s.n<=0)inv[slot]=null};
+const take=()=>{if(mode=='open')return;{const q=PLQ[PLQ.length-1];if(q&&performance.now()-q.t<400)q.tk=true}const s=inv[slot];if(s&&--s.n<=0)inv[slot]=null};
 function fill(el,a,b,click){el.innerHTML='';inv.slice(a,b).forEach((s,j)=>{const i=a+j,d=document.createElement('div');d.className='s'+(i==slot?' on':'');
  d.innerHTML=(i<10?'<i>'+(i+1)%10+'</i>':'')+(s?'<span class="ic" data-bid="'+s.id+'" style="background-image:url('+IC[s.id]+')"></span>'+(s.n>1?'<b>'+s.n+'</b>':''):'');
  if(click){d.onclick=e=>{if(e.shiftKey)shiftInv(i);else slotClick(i,0)};d.oncontextmenu=e=>{e.preventDefault();slotClick(i,1)}}el.append(d)})}
@@ -1642,14 +1642,15 @@ function dropMaybe(b,x,y,z){if(mode!='peace'||SRVAPPLY)return;let id,n=1;const d
  else{if((b==9&&!(inv[slot]&&inv[slot].id==104))||b==5)return;id=b==37?39:b==95?100:b==44?30:b==3||b==4?45:b==68?69:TCL[b]||b}
  if(TL[b]=='p'&&!(()=>{const s=inv[slot];return!!s&&((TOOLS[s.id]&&TOOLS[s.id][0]=='p')||/pick/i.test((IDATA[s.id]&&IDATA[s.id].toolType)||''))})())return; // stone and ores need a pickaxe
  dropItem(id,n,x+.5,y+.5,z+.5,(Math.random()-.5)*2,3,(Math.random()-.5)*2);ents[ents.length-1].age=.9}
-function breakBlock(x,y,z){const b=getB(x,y,z);if(!b||ISW[b]||b==88||(b==5&&mode!='open'))return;blkSnd('break',b,x,y,z);breakFx(b,x,y,z);if(mode=='peace'&&!SRVAPPLY&&(b==8||b==99)&&Math.random()<.25)dropItem(163,1,x+.5,y+.5,z+.5,(Math.random()-.5)*2,3,(Math.random()-.5)*2);if(DBASE(b)>=0){doorBreak(x,y,z,b);return}if(UPPER[b]){setB(x,y,z,0);setB(x,y-1,z,0);dropMaybe(UPPER[b],x,y-1,z);return}if(TOPOF[b]){setB(x,y,z,0);setB(x,y+1,z,0);dropMaybe(b,x,y,z);return}if(b==47){const ck=x+','+y+','+z,ch=CH.get(ck);if(ch){if(mode=='peace')for(const s of ch)if(s)dropItem(s.id,s.n,x+.5,y+.5,z+.5,0,2,0);CH.delete(ck)}DOORS.delete(ck)}if(b==30||b==44){const fk=x+','+y+','+z,fu=FUR.get(fk);if(fu){if(mode=='peace')for(const s of fu.s)if(s)dropItem(s.id,s.n,x+.5,y+.5,z+.5,0,2,0);FUR.delete(fk)}DOORS.delete(fk)}setB(x,y,z,0);dropMaybe(b,x,y,z);const u=getB(x,y+1,z);if(u&&BL[u].k=='plant'){setB(x,y+1,z,0);dropMaybe(u,x,y+1,z);if(TOPOF[u])setB(x,y+2,z,0)}}
+function breakBlock(x,y,z){const b=getB(x,y,z);if(!b||ISW[b]||b==88||(b==5&&mode!='open'))return;blkSnd('break',b,x,y,z);breakFx(b,x,y,z);if(mode=='peace'&&!SRVAPPLY&&(b==8||b==99)&&Math.random()<.25)dropItem(163,1,x+.5,y+.5,z+.5,(Math.random()-.5)*2,3,(Math.random()-.5)*2);if(DBASE(b)>=0){doorBreak(x,y,z,b);return}if(UPPER[b]){setB(x,y,z,0);setB(x,y-1,z,0);dropMaybe(UPPER[b],x,y-1,z);return}if(TOPOF[b]){setB(x,y,z,0);setB(x,y+1,z,0);dropMaybe(b,x,y,z);return}if(b==47){const ck=x+','+y+','+z,ch=CH.get(ck);if(ch){if(mode=='peace'&&!(MP.ws&&MP.srv))for(const s of ch)if(s)dropItem(s.id,s.n,x+.5,y+.5,z+.5,0,2,0);CH.delete(ck)}DOORS.delete(ck)}if(b==30||b==44){const fk=x+','+y+','+z,fu=FUR.get(fk);if(fu){if(mode=='peace')for(const s of fu.s)if(s)dropWorld(s.id,s.n,x+.5,y+.5,z+.5,0,2,0);FUR.delete(fk)}DOORS.delete(fk)}setB(x,y,z,0);dropMaybe(b,x,y,z);const u=getB(x,y+1,z);if(u&&BL[u].k=='plant'){setB(x,y+1,z,0);dropMaybe(u,x,y+1,z);if(TOPOF[u])setB(x,y+2,z,0)}}
 let mineTy=-1;
 function mineTick(dt){const h=held==0&&locked&&!mobAim()&&!plAim()?pray(false):null;
  {const pm=h&&protMsg(h.x,h.z);if(pm){safeMsg(pm);mine=null;mp=0;msw=0;crackM.visible=false;return}}
  if(!h){mine=null;mp=0;msw=0;crackM.visible=false;return}
  const b=getB(h.x,h.y,h.z);
- if(!mine||mine[0]!=h.x||mine[1]!=h.y||mine[2]!=h.z){mine=[h.x,h.y,h.z];mp=0;if(b!=mineTy)mst=0;mineTy=b;if(MP.ws&&MP.ready&&MP.srv)mpSend({t:'bs',x:h.x,y:h.y,z:h.z})} // the mining sound only restarts for a different block type
+ if(!mine||mine[0]!=h.x||mine[1]!=h.y||mine[2]!=h.z||mine.s!==slot){mine=[h.x,h.y,h.z];mine.s=slot;mp=0;if(b!=mineTy)mst=0;mineTy=b;if(MP.ws&&MP.ready&&MP.srv)mpMineStart(h.x,h.y,h.z)} // the mining sound only restarts for a different block type
  if(b==88||(b==5&&mode!='open')){crackM.visible=false;return}
+ if(MP.ws&&MP.ready&&MP.srv&&!mine.sent){crackM.visible=false;return}
  mp+=dt/Math.max(mode=='open'?.03:.06,blockHardness(b)*.5/toolMul(b)); msw-=dt;if(msw<=0){swing=1;msw=.38}mst-=dt;if(mst<=0){blkSnd('mine',b,h.x,h.y,h.z);mst=.28}
  if(mp>=1){if(MP.ws&&MP.ready&&MP.srv){if(!mine.pend||performance.now()-mine.pend>2500)mpBreakReq(h.x,h.y,h.z);mp=1;return}breakBlock(h.x,h.y,h.z);mine=null;mp=0;crackM.visible=false;return}
  crackM.position.set(h.x+.5,h.y+.5,h.z+.5);crackM.material.map=CT[Math.min(9,mp*10|0)];crackM.visible=mp>.03}
@@ -1672,7 +1673,7 @@ function act(btn){if(aimBehind())return;if(!(btn==2&&FOODNOW()))swing=1;
  else if(SOLID[id]&&pos[0]+.3>x&&pos[0]-.3<x+1&&pos[1]+PH>y&&pos[1]<y+1&&pos[2]+.3>z&&pos[2]-.3<z+1)return;
  if(id==47||id==30){const lx=-Math.sin(yaw),lz=-Math.cos(yaw);DOORS.set(x+','+y+','+z,(Math.abs(lx)>Math.abs(lz)?(lx>0?1:3):(lz>0?2:0))^2)}if(id==126&&MP.url)pendClaim.set(ckey2(x,z),{x,y,z,t:performance.now()});setB(x,y,z,id);blkSnd('place',id,x,y,z);take();renderHB()}
 function dropQ(){const s=inv[slot];if(!s)return;const d=dirv(),ey=pos[1]+eyeH-.3;
- const all=crouching||!!keys.KeyC;dropItem(s.id,all?s.n:1,pos[0]+d[0]*.5,ey+d[1]*.5,pos[2]+d[2]*.5,d[0]*6,d[1]*6+2,d[2]*6);if(all)inv[slot]=null;else if(--s.n<=0)inv[slot]=null;renderHB()}
+ const all=crouching||!!keys.KeyC;dropWorld(s.id,all?s.n:1,pos[0]+d[0]*.5,ey+d[1]*.5,pos[2]+d[2]*.5,d[0]*6,d[1]*6+2,d[2]*6);if(all)inv[slot]=null;else if(--s.n<=0)inv[slot]=null;renderHB()}
 
 /* ---------- dropped items ---------- */
 const ents=[];
@@ -1688,7 +1689,7 @@ function tickEnts(dt){for(let i=ents.length-1;i>=0;i--){const e=ents[i];e.age+=d
  if(SOLID[getB(Math.floor(nx),Math.floor(ny),Math.floor(nz))])e.vx=e.vz=0;else{e.x=nx;e.z=nz}
  e.y=ny;e.m.position.set(e.x,e.y,e.z);e.m.rotation.y=e.age*2;putShadow(e.sh,e.x,e.y,e.z,.38);
  if(e.lt!==undefined){e.lt-=dt;if(e.lt<=0){e.lt=.5;const lm=lightAt(e.x,e.y+.2,e.z,.2);e.m.material.color.setRGB(lm[0],lm[1],lm[2])}}
- if(e.age>1.2){const dx=pos[0]-e.x,dy=pos[1]+.9-e.y,dz=pos[2]-e.z;
+ if(e.srv){if(e.age>.8){const dx=pos[0]-e.x,dy=pos[1]+.9-e.y,dz=pos[2]-e.z;if(dx*dx+dy*dy+dz*dz<2.6&&(!e.pk||performance.now()-e.pk>700)&&invRoom(e.id,e.n)){e.pk=performance.now();mpSend({t:'pick',i:e.sid})}}}else if(e.age>1.2){const dx=pos[0]-e.x,dy=pos[1]+.9-e.y,dz=pos[2]-e.z;
   if(dx*dx+dy*dy+dz*dz<2.3){const n0=e.n;e.n=addItem(e.id,e.n);if(e.n<n0){const t=performance.now();if(t-colT>90){colT=t;sndFx('collect',.7)}}if(!e.n){scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material);ents.splice(i,1);renderHB()}}}}}
 
 /* ---------- deferred remeshing ---------- */
@@ -2127,7 +2128,7 @@ function mpWant(cx,cz){const k=cx+','+cz;if(MP.have.has(k))return;MP.have.add(k)
 setInterval(()=>{if(MP.want.length&&MP.ws&&MP.ws.readyState==1)mpSend({t:'need',c:MP.want.splice(0,64)})},120);
 function mpSend(o){if(MP.ws&&MP.ws.readyState==1)MP.ws.send(JSON.stringify(o))}
 function mpSendSkin(){if(MP.ws)mpSend({t:'sk',skin:mpSkinMsg(),cape:myCape})}
-function mpSendBlock(x,y,z,b){const o={t:'b',x,y,z,b},d=DOORS.get(x+','+y+','+z);if(b&&d!==undefined)o.d=d;if(mode=='peace')o.s=slot;if(b&&((DBASE(b)>=0&&(b-DBASE(b))%2==1)||UPPER[b]))o.c=1;mpSend(o)}
+function mpSendBlock(x,y,z,b){const o={t:'b',x,y,z,b},d=DOORS.get(x+','+y+','+z);if(b&&d!==undefined)o.d=d;if(mode=='peace'){o.s=slot;const hs=inv[slot];if(b&&hs)PLQ.push({x,y,z,id:hs.id,t:performance.now(),tk:false});if(PLQ.length>16)PLQ.shift()}if(b&&((DBASE(b)>=0&&(b-DBASE(b))%2==1)||UPPER[b]))o.c=1;mpSend(o)}
 function mpChest(){if(MP.ws&&ckey&&CH.has(ckey))mpSend({t:'ch',k:ckey,a:CH.get(ckey)})}
 function mpStatus(s){MP.status=s;mpRender()}
 function mpRender(){const el=$('mps');if(!MP.url){el.textContent='';return}
@@ -2149,16 +2150,37 @@ function mpOpen(){let ws;try{ws=new WebSocket(MP.url)}catch(e){mpStatus('Bad ser
   if(ev.code==4002||ev.code==4003){MP.url='';mpStatus(ev.code==4002?'That name is already taken in this lobby. Go back and pick another.':'Invalid name.');return}
   if(MP.url&&MP.tries<8){MP.tries++;mpStatus('Disconnected, retrying...');MP.rt=setTimeout(mpOpen,Math.min(8000,500*2**MP.tries))}else{MP.url='';mpStatus('Could not reach the server');$('mps').textContent='Could not reach the server (solo mode)'}};
  ws.onerror=()=>{}}
-function mpLeave(){mpWantFn=null;TPR.cur=null;$('tpt').style.display='none';if(bOpen)bClose(false);if(chatOpen)chatClose(false);$('chl').innerHTML='';$('chl').style.display='none';clearTimeout(MP.rt);MP.url='';const w=MP.ws;MP.ws=null;MP.ready=false;MP.joined=false;if(w)try{w.close()}catch(e){}mpClear();$('mps').textContent=''}
+function mpLeave(){clearSrvEnts();mpWantFn=null;TPR.cur=null;$('tpt').style.display='none';if(bOpen)bClose(false);if(chatOpen)chatClose(false);$('chl').innerHTML='';$('chl').style.display='none';clearTimeout(MP.rt);MP.url='';const w=MP.ws;MP.ws=null;MP.ready=false;MP.joined=false;if(w)try{w.close()}catch(e){}mpClear();$('mps').textContent=''}
 /* ---- requests the server checks: inventory sync, mining, loot, damage ---- */
 let mpInvT=0;
-function mpInvFlush(){if(!MP.ws||!MP.ready||!signed())return;const a=packItems(inv),ar=armor.map(s=>s?[s.id,1]:0),j=JSON.stringify([a,ar]);if(j==MP.lastInv)return;MP.lastInv=j;mpSend({t:'inv',a,ar})}
-function mpInvSoon(){if(!MP.ws||mpInvT)return;mpInvT=setTimeout(()=>{mpInvT=0;mpInvFlush()},250)}
+function mpInvFlush(){if(!MP.ws||!MP.ready||!signed())return;const a=packItems(inv),ar=armor.map(s=>s?[s.id,1]:0),j=JSON.stringify([a,ar]);if(j==MP.lastInv)return;MP.lastInv=j;MP.invAt=performance.now();mpSend({t:'inv',a,ar})}
+function mpInvSoon(){if(!MP.ws||mpInvT)return;mpInvT=setTimeout(()=>{mpInvT=0;mpInvFlush()},Math.max(250,3000-(performance.now()-(MP.invAt||0))))} // 3 s cooldown for plain changes; place / break / hit / eat / drop call mpInvFlush() directly because the server checks them against the inventory
 function mpArmorSend(){mpInvSoon()}
 function mpInvSet(m){if(!Array.isArray(m.a))return;unpackItems(m.a,46).forEach((v,i)=>inv[i]=v);if(Array.isArray(m.ar))unpackItems(m.ar,4).forEach((v,i)=>armor[i]=v&&ARMOR[v.id]&&ARMOR[v.id].p==i?v:null);MP.lastInv=JSON.stringify([packItems(inv),armor.map(s=>s?[s.id,1]:0)]);renderHB();if(m.m)chatAdd('',m.m,1)}
+let mpBsT=0,mpBsQ=0;
+function mpMineStart(x,y,z){const now=performance.now(),m=mine;m.sent=false;const send=()=>{if(mine===m){mpSend({t:'bs',x,y,z,s:m.s});m.sent=true;mpBsT=performance.now()}};
+ if(now-mpBsT>=130){send()}else{clearTimeout(mpBsQ);mpBsQ=setTimeout(send,130-(now-mpBsT))}}
+function mpTake(m){let left=m.n|0;for(let i=45;i>=0&&left>0;i--){const s=inv[i];if(s&&s.id==m.id){const t=Math.min(left,s.n);s.n-=t;left-=t;if(s.n<=0)inv[i]=null}}for(let i=0;i<4&&left>0;i++)if(armor[i]&&armor[i].id==m.id){armor[i]=null;left--}MP.lastInv='';renderHB();if(m.m)chatAdd('',m.m,1)}
+/* items in the world are owned by the server: dropping and picking up are requests */
+function dropWorld(id,n,x,y,z,vx,vy,vz){if(MP.ws&&MP.ready&&MP.srv){mpInvFlush();mpSend({t:'drop',id,n,x,y,z,vx,vy,vz});return}dropItem(id,n,x,y,z,vx,vy,vz)}
+function srvDrop(m){if(!BL[m.id])return;dropItem(m.id,m.n,m.x,m.y,m.z,m.vx||0,m.vy||0,m.vz||0);const e=ents[ents.length-1];e.sid=m.i;e.srv=true;e.age=m.rest?2:.1}
+function entGone(i){const k=ents.findIndex(e=>e.sid===i);if(k<0)return;const e=ents[k];scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material);ents.splice(k,1)}
+function clearSrvEnts(){for(let i=ents.length-1;i>=0;i--)if(ents[i].srv){const e=ents[i];scene.remove(e.m);scene.remove(e.sh);e.m.geometry.dispose();dropMatFree(e.m.material);ents.splice(i,1)}}
+function invRoom(id,n){const m=ms(id);for(let i=0;i<46;i++){const s=inv[i];if(!s)return true;if(s.id==id&&s.n<m)return true}return false}
+/* cows come from the server: they are created / moved / removed from its list and only animated here */
+function cowSync(list){if(!surv())return;const seen=new Set();
+ for(const e of list){seen.add(e[0]);let c=mobs.find(m=>m.sid===e[0]);if(!c){c=makeCow(e[1],e[2],e[3]);c.sid=e[0];c.net=true;c.yaw=c.tyaw=e[4];mobs.push(c)}c.tx=e[1];c.ty=e[2];c.tz=e[3];c.tyaw=e[4];c.an=e[5];c.hp=e[6]}
+ for(let i=mobs.length-1;i>=0;i--){const c=mobs[i];if(c.net&&!c.dead&&!seen.has(c.sid))removeMob(c)}}
+function cowNetTick(c,dt){
+ if(c.dead>0){c.dead+=dt;c.g.rotation.z=Math.min(1.5,c.dead*4);putShadow(c.sh,c.x,c.y,c.z,.9);if(c.dead>1.1)removeMob(c);return}
+ c.hurt=Math.max(0,c.hurt-dt);const k=Math.min(1,dt*10);c.x+=(c.tx-c.x)*k;c.y+=(c.ty-c.y)*k;c.z+=(c.tz-c.z)*k;let dy=c.tyaw-c.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));c.yaw+=dy*k;
+ const sl=c.an==2?3.4:c.an==1?1.1:0;c.wt+=sl*dt*5;const sw=Math.min(1,sl/1.2);c.legs[0].rotation.x=c.legs[3].rotation.x=Math.sin(c.wt)*.7*sw;c.legs[1].rotation.x=c.legs[2].rotation.x=-Math.sin(c.wt)*.7*sw;c.head.rotation.x=Math.sin(c.wt*.5)*.08*sw;
+ c.g.position.set(c.x,c.y,c.z);c.g.rotation.y=c.yaw;putShadow(c.sh,c.x,c.y,c.z,.95);
+ c.lt-=dt;if(c.lt<=0){c.lt=LP.on?1:.4;c.lm=lightAt(c.x,c.y+1,c.z,.2);cowShade(c)}else if(c.hurt>0)cowShade(c);
+ c.mt-=dt;if(c.mt<=0){c.mt=8+Math.random()*16;if(Math.hypot(c.x-pos[0],c.z-pos[2])<24)sndFx('moo',.5)}}
 function mpBreakReq(x,y,z){mpInvFlush();MP.bq=(MP.bq|0)+1;if(mine)mine.pend=performance.now();mpSend({t:'brk',x,y,z,s:slot,q:MP.bq})}
 function lootDrop(id,n,x,y,z){if(!BL[id]||!(n>0))return;dropItem(id,n,x+.5,y+.5,z+.5,(Math.random()-.5)*2,3,(Math.random()-.5)*2);ents[ents.length-1].age=.9}
-function mpBrkReply(m){if(m.ok){SRVAPPLY=true;try{breakBlock(m.x,m.y,m.z)}finally{SRVAPPLY=false}for(const[id,n]of m.l||[])lootDrop(id,n,m.x,m.y,m.z)}else if(m.m)chatAdd('',m.m,1);mine=null;mp=0;crackM.visible=false}
+function mpBrkReply(m){if(m.ok){SRVAPPLY=true;try{breakBlock(m.x,m.y,m.z)}finally{SRVAPPLY=false}}else if(m.m)chatAdd('',m.m,1);mine=null;mp=0;crackM.visible=false}
 function mpDamage(m){SV.hp=Math.max(1,SV.hp-(+m.d||0));if(Array.isArray(m.k)&&m.k.every(Number.isFinite)){vx+=m.k[0];vy=Math.max(vy,m.k[1]);vz+=m.k[2]}sndFx('hurt',.7)}
 function mpSkinAck(m){if(m.ok){MP.okSkin={skin:m.skin,cape:m.cape}}else{if(m.m)chatAdd('',m.m,1);if(MP.okSkin){applySkinMsg(MP.okSkin.skin);myCape=MP.okSkin.cape||'';capeSet(pCape,myCape)}}}
 /* PvP: the player under the crosshair (ray vs body box, blocked by terrain) */
@@ -2170,7 +2192,7 @@ function plAim(){if(!MP.ws||!surv())return null;const d=(TOUCH&&TAPDIR)?TAPDIR:d
  return best}
 function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  switch(m.t){
- case'init':MP.srv=m.v===2;if(!MP.srv)chatAdd('','The server is outdated: deploy the new worker.js.',1);MP.id=m.id;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
+ case'init':MP.srv=m.v===2;clearSrvEnts();for(const d of m.drops||[])srvDrop({...d,rest:1});if(!MP.srv)chatAdd('','The server is outdated: deploy the new worker.js.',1);MP.id=m.id;mpClear();for(const q of m.players)mpAdd(q);for(const k in m.chests)CH.set(k,m.chests[k]);MP.ready=true;claims.clear();for(const c of m.claims||[])claims.set(c.c,c);if(m.seed!==undefined){setSeed(m.seed);pos[0]=SP[0];pos[1]=SP[1];pos[2]=SP[2]}MP.have.clear();MP.want.length=0;if(m.near)for(let a=-m.near.r;a<=m.near.r;a++)for(let b=-m.near.r;b<=m.near.r;b++)MP.have.add((m.near.cx+a)+','+(m.near.cz+b));mpRender();if(m.me){applyMe(m.me);MP.okSkin={skin:m.me.skin,cape:myCape}}if(!m.spawn)mpSend({t:'spawn',x:SP[0],z:SP[2]});break;
  case'c':chatAdd(m.name,m.m,0,rankOf(m));break;
  case'sys':chatAdd('',m.m,1);break;
  case'ready':MP.rdy=true;mpWantFn=mpWant;break;
@@ -2190,7 +2212,15 @@ function mpMsg(s){let m;try{m=JSON.parse(s)}catch(e){return}
  case'ch':CH.set(m.k,m.a);if(ckey==m.k)renderChest();break;
  case'brk':mpBrkReply(m);break;
  case'invset':mpInvSet(m);break;
- case'loot':for(const[id,n]of m.l||[])lootDrop(id,n,m.x-.5,m.y-.5,m.z-.5);break;
+ case'ds':srvDrop(m);break;
+ case'dg':entGone(m.i);break;
+ case'pickok':entGone(m.i);addItem(m.id,m.n);sndFx('collect',.7);renderHB();break;
+ case'take':mpTake(m);break;
+ case'undo':{const i=PLQ.findIndex(p=>p.x==m.x&&p.y==m.y&&p.z==m.z);if(i>=0){const p=PLQ.splice(i,1)[0];if(p.tk){addItem(p.id,1);renderHB()}}break}
+ case'cows':cowSync(m.c||[]);break;
+ case'cowh':{const c=mobs.find(q=>q.sid===m.i);if(c&&!c.dead){c.hurt=.35;cowShade(c);sndFx('cow_hurt',.8)}break}
+ case'cowd':{const c=mobs.find(q=>q.sid===m.i);if(c&&!c.dead)c.dead=.001;break}
+ case'k':SV.kills=m.n|0;if(scoreOpen)scoreboardRender();break;
  case'dmg':mpDamage(m);break;
  case'died':die(m.name||'');break;
  case'respawn':doRespawn();break;
@@ -2404,6 +2434,7 @@ function spawnTick(dt){mobT-=dt;if(mobT>0)return;mobT=1.5+Math.random()*1.5;let 
  const h=cc.h[(fz&31)*32+(fx&31)];if(peek(fx,h,fz,0)!=1||peek(fx,h+1,fz,1)!=0||peek(fx,h+2,fz,1)!=0)return;
  const herd=Math.min(ar.pool,1+((Math.random()*3)|0));for(let i=0;i<herd&&n+i<7;i++){const c=makeCow(x+(Math.random()-.5)*4,h+1,z+(Math.random()-.5)*4);c.ar=ar;ar.pool--;mobs.push(c)}}
 function mobTick(dt){if(!surv()){if(mobs.length||arrows.length)clearMobs();return}
+ if(MP.ws&&MP.ready&&MP.srv){for(let i=mobs.length-1;i>=0;i--){const c=mobs[i];if(c.net)cowNetTick(c,dt);else removeMob(c)}return}
  COWT+=dt;spawnTick(dt);for(let i=mobs.length-1;i>=0;i--){const c=mobs[i];if(Math.hypot(c.x-pos[0],c.z-pos[2])>96){removeMob(c);continue}cowTick(c,dt)}}
 function mobAim(){if(!surv()||!mobs.length)return null;const o=[pos[0],pos[1]+eyeH,pos[2]],d=(TOUCH&&TAPDIR)?TAPDIR:dirv();let best=null,bt=4.3;
  for(const c of mobs){if(c.dead)continue;const lo=[c.x-.7,c.y,c.z-.7],hi=[c.x+.7,c.y+1.5,c.z+.7];let t0=0,t1=bt,ok=true;
@@ -2411,7 +2442,7 @@ function mobAim(){if(!surv()||!mobs.length)return null;const o=[pos[0],pos[1]+ey
   if(!ok||t0>=bt)continue;let clear=true;for(let t=.3;t<t0;t+=.25)if(SOLID[peek(Math.floor(o[0]+d[0]*t),Math.floor(o[1]+d[1]*t),Math.floor(o[2]+d[2]*t),0)]){clear=false;break}
   if(clear){best=c;bt=t0}}
  return best}
-function hitMob(c,dmg,from){if(c.dead)return;c.hp-=dmg;c.hurt=.35;c.panic=5;const dx=c.x-from[0],dz=c.z-from[2],l=Math.hypot(dx,dz)||1;c.kx=dx/l*7;c.kz=dz/l*7;if(c.on)c.vy=5;cowShade(c);sndFx('cow_hurt',.8);if(c.hp<=0)killMob(c)}
+function hitMob(c,dmg,from){if(c.dead)return;if(c.net){mpInvFlush();mpSend({t:'hitc',i:c.sid,s:slot});c.hurt=.35;cowShade(c);sndFx('cow_hurt',.8);return}c.hp-=dmg;c.hurt=.35;c.panic=5;const dx=c.x-from[0],dz=c.z-from[2],l=Math.hypot(dx,dz)||1;c.kx=dx/l*7;c.kz=dz/l*7;if(c.on)c.vy=5;cowShade(c);sndFx('cow_hurt',.8);if(c.hp<=0)killMob(c)}
 function killMob(c){c.dead=.001;if(c.ar)c.ar.rt.push(COWT+COW_REGEN);SV.kills++;if(scoreOpen)scoreboardRender();if(MP.ws&&mode=='peace'){mpSend({t:'mob',k:'cow',x:c.x,y:c.y+.8,z:c.z});return}const n=Math.floor(Math.random()*3);if(n)dropItem(164,n,c.x,c.y+.8,c.z,(Math.random()-.5)*2,3,(Math.random()-.5)*2)}
 function atkTick(dt){atkCd-=dt;if(held!=0||!locked||!surv()||atkCd>0)return;const c=mobAim();if(!c){const q=plAim();if(q){atkCd=.55;swing=1;mpInvFlush();mpSend({t:'hit',to:q.id,s:slot})}return}const s=inv[slot];atkCd=.5;swing=1;hitMob(c,(s&&SWORD_DMG[s.id])||FIST_DMG,pos)}
 /* bow: hold right click to draw (1 s = full power, 21 damage), release to shoot. Arrows come from the inventory (free in Open World). */
